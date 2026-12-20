@@ -40,13 +40,22 @@ def transform(data,mode):
                 if engine not in models:models[engine]=create(engine)
                 predict=models[engine]
                 mask=predict(im)
+                # Retry a dim miss with locally enhanced contrast, keeping the
+                # unmodified preview colors for the final foreground.
+                if sum(mask.histogram()[128:])<1152:
+                    low,high=im.convert('L').getextrema()
+                    if 24<high<160 and high-low>20:
+                        from PIL import ImageOps
+                        mask=predict(ImageOps.autocontrast(im,cutoff=1))
                 if mask.size!=im.size or mask.mode!='L':raise ValueError('Invalid mask')
                 hist=mask.histogram()
-                if sum(hist[80:])<1152:
+                if sum(hist[128:])<1152:
                     raise DetectionMiss('No person detected. Face the camera in good light. Retrying automatically. Try another engine if needed.')
-                if sum(hist[:190])<1152:
+                if sum(hist[:100])<1152:
                     raise DetectionMiss('No background detected. Step back from the camera. Retrying automatically.')
-                mask=mask.point(lambda p:(p-32)*255/150).filter(ImageFilter.GaussianBlur(1.15))
+                # Remove low-confidence background haze and isolated speckles.
+                mask=mask.point(lambda p:(p-65)*255/140).filter(ImageFilter.MedianFilter(3))
+                mask=mask.filter(ImageFilter.GaussianBlur(1.1))
                 # Send actual camera pixels and their matching alpha as one RGBA image.
                 result=anime(im) if mode.endswith('-anime') else im
                 result.putalpha(mask)

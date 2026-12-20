@@ -8,6 +8,12 @@ A Windows-first, local screen recording and content creation toolkit for tutoria
 
 ## Windows native preview
 
+Preview 3 uses variable frame timing. The selected fps is a ceiling. Unchanged scenes hold their current frame, including the final frame, while desktop audio and mouse effects keep their timing. A lower frame count on static screens is expected.
+
+Advanced Studio automatically lifts shadows before preview and portrait segmentation when the camera is dim. Disable **Auto brighten dim camera** for original exposure. Raw camera tracks stay unprocessed. Check the shutter and room lighting if the image is nearly black. Software cannot restore missing detail.
+
+The Preview 3 EXE carries a self-signed VloggerKit Studio Preview signature. Windows does not trust this publisher by default and can still show a warning. Compare the downloaded file's SHA-256 against the release notes.
+
 Download the Windows x64 EXE from [Releases](https://github.com/appwebguide-tech/VloggerKit-Studio/releases). The desktop recorder and player run without a browser, Python installation or external FFmpeg. System audio records all sound sent to the default Windows playback device. Microphone capture is off by default.
 
 1. Select a display, resolution, target rate (30 or 60 fps), pointer and click effect. Native recording defaults to 1920 × 1080 at 30 fps. Other aspect ratios are fitted inside the 16:9 output without stretching or cropping. On supported systems, DirectX desktop duplication and NVIDIA NVENC accelerate the primary display. Other displays use GDI. The software encoder is x264. Actual speed depends on the display, system load and hardware. The status line reports measured fps and backend.

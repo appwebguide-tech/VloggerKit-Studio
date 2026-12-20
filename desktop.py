@@ -59,6 +59,9 @@ def playback(root,path):
                                 label.image = ImageTk.PhotoImage(im)
                                 label.configure(image=label.image)
                         root.after(0,show)
+                # A final still frame can have a long presentation duration.
+                if start is not None and video.duration:
+                    stopped.wait(max(0,start+video.duration/av.time_base-time.perf_counter()))
             if not stopped.is_set():
                 root.after(0,lambda: win.title('Playback complete') if not stopped.is_set() else None)
         except Exception as e:
@@ -84,7 +87,7 @@ def main():
         return
     root = tk.Tk()
     if os.name=='nt': root.iconbitmap(default=str(Path(__file__).with_name('VloggerKit.ico')))
-    root.title('VloggerKit Studio 4.4 Preview 2  /  Native recorder')
+    root.title('VloggerKit Studio 4.4 Preview 3  /  Native recorder')
     root.configure(bg=BG,padx=28,pady=22)
     root.resizable(False,False)
     def text(parent,s,size=11,color=WHITE):
@@ -255,6 +258,9 @@ def check(root):
     root.withdraw()
     card = tk.Toplevel(root,bg='#112f62')
     card.attributes('-fullscreen',True)
+    card.attributes('-topmost',True)
+    card.lift()
+    card.focus_force()
     title = tk.Label(card,bg='#112f62',fg='white',font=('Segoe UI',28,'bold'))
     title.pack(expand=True)
     track = tk.Canvas(card,width=800,height=24,bg='#112f62',highlightthickness=0)
@@ -282,11 +288,11 @@ def check(root):
             if take.ready and tone_times and take.elapsed>=tone_times[0]:
                 tone_times.pop(0)
                 threading.Thread(target=beep,daemon=True).start()
-            track.coords(marker, int(take.elapsed*180)%720, 4, int(take.elapsed*180)%720+70, 20)
+            track.coords(marker, int(time.perf_counter()*320)%720, 4, int(time.perf_counter()*320)%720+70, 20)
             title.configure(text=f'Click the targets   /   {max(0,12-take.elapsed):.1f} s')
             if take.elapsed>=12:
                 take.stop.set()
-            root.after(10,tick)
+            root.after(5,tick)
             return
         card.destroy()
         if take.path:

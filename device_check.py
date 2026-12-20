@@ -1,6 +1,7 @@
 """On-demand camera, microphone and MediaPipe check. No media files are retained."""
 import audioop
 import cv2
+import numpy as np
 import pyaudiowpatch as pa
 import vision
 
@@ -31,7 +32,13 @@ def devices():
                 if not ok:
                     raise RuntimeError('No camera frames')
             h,w = frame.shape[:2]
-            dim = frame.mean()<20 or frame.std()<5
+            gray = cv2.cvtColor(frame,cv2.COLOR_BGR2GRAY)
+            white = float(np.percentile(gray,90))
+            dim = white<30 or gray.std()<5
+            if 7<=white<135:
+                gamma=max(.48,np.log(135/255)/np.log(white/255))
+                frame=cv2.LUT(frame,np.rint(255*(np.arange(256)/255)**gamma).astype('uint8'))
+                messages.append('Low-light correction active')
             messages.append(f'Camera {w} x {h}'+(' (dark image, check light and shutter)' if dim else ''))
         finally:
             camera.release()

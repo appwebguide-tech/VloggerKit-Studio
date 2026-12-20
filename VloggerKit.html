@@ -92,6 +92,8 @@ article,aside,.panel{min-width:0}.panels{display:grid;grid-template-columns:1fr 
 </div>
 </article>
 <aside><small>01 / CAPTURE</small><label><input type=checkbox id=camera> Camera • top right</label><div id=camControls hidden>
+<label><input type=checkbox id=lowLight checked> Auto brighten dim camera</label>
+<small id=lightStatus></small>
 <label>Camera background<select id=backdrop><option>Off · original / Windows</option><option>Portrait blur</option><option>Solid color</option><option>My picture…</option><option>Floral</option><option>Decoration</option><option>Hotel dining</option><option>Rest lounge</option><option>Restroom</option><option>Christmas</option><option>Diwali</option><option>Holi</option><option>Creator studio</option></select></label>
 <a href="#backgrounds">Browse backgrounds ↓</a>
 <label>Live effect<select id=styleChoice><option>Comic ink</option><option>Ghibli-inspired • painted</option><option>Soft cartoon</option><option>Original</option></select></label>
@@ -526,6 +528,30 @@ function safeScene(n){
  ctx.fillStyle='#36526c';ctx.fillRect(0,0,640,360);
  ctx.fillStyle='#e3f1ff';ctx.font='22px sans-serif';ctx.textAlign='center';
  ctx.fillText('Camera warming up',320,186)
+}
+// Lift shadows only when most of the camera image is underexposed.
+let cameraGamma=1;
+function correctLight(c) {
+ const note=$('lightStatus');
+ if(!$('lowLight').checked){cameraGamma=1;note.textContent='';return}
+ const frame=c.getImageData(0,0,640,360),rgb=frame.data,hist=new Uint32Array(256);
+ let count=0;
+ for(let y=2;y<360;y+=6)for(let x=2;x<640;x+=6){
+  const i=(y*640+x)*4;
+  hist[(54*rgb[i]+183*rgb[i+1]+19*rgb[i+2])>>8]++;count++
+ }
+ let white=0,n=0;
+ while(white<255&&(n+=hist[white])<count*.9)white++;
+ if(white<7){note.textContent='Almost black. Check the camera shutter and lighting.';cameraGamma=1;return}
+ const target=white>=135?1:Math.max(.48,Math.log(135/255)/Math.log(white/255));
+ cameraGamma=target===1?1:cameraGamma*.55+target*.45;
+ note.textContent=target===1?'':white<30?'Very low light. Add light for a cleaner cutout.':'Low-light correction active';
+ if(cameraGamma>=.99)return;
+ const table=Uint8ClampedArray.from({length:256},(_,i)=>255*Math.pow(i/255,cameraGamma));
+ for(let i=0;i<rgb.length;i+=4){
+  rgb[i]=table[rgb[i]];rgb[i+1]=table[rgb[i+1]];rgb[i+2]=table[rgb[i+2]]
+ }
+ c.putImageData(frame,0,0)
 }
 function cameraAI(drawCamera){
  const n=bgNumber(),mode=cameraMode();
@@ -1244,6 +1270,7 @@ const v=doc.createElement('video');v.muted=true;v.autoplay=true;v.style='width:1
 master.connect(audio.destination);audio.resume();$('live').textContent='Close live output';$('liveMsg').textContent='Output open • Verify sound and image in OBS. Broadcasting is controlled by OBS.'
 };
 function cleanup(){
+cameraGamma=1;$('lightStatus').textContent='';
 sharedTrack=sharedNode=null;heard=false;sharedPeak=-80;updateCapture();
 endLive();managed=resumeMusic=false;musicAnalyser=null;$('musicMeter').value=-80;$('musicDb').textContent='Idle';clearInterval(duckTimer);meters=[];if(player){player.onerror=null;player.onended=null;player.pause()}player=null;syncMusicUI();if(musicUrl)URL.revokeObjectURL(musicUrl);musicUrl=null;
 $('live').disabled=$('play').disabled=true;$('meter').value=-80;$('level').textContent='Waiting for audio';$('detail').width=640;msg(instrumental?'Track saved for this session. Set up preview to mix.':'Choose an audio file or preset.')
@@ -1260,7 +1287,7 @@ if(cam){
 const W=tile.width,H=tile.height,z=Math.max(W/cam.videoWidth,H/cam.videoHeight),cw=z*cam.videoWidth,ch=z*cam.videoHeight;
 if(cam.readyState<2||!cam.videoWidth||!cam.videoHeight||cam.srcObject?.getVideoTracks()[0]?.muted){
  if(aiFrame||processing)clearAI();safeScene(bgNumber());bgMsg('Waiting for the camera signal…')
-}else cameraAI(c=>c.drawImage(cam,(W-cw)/2,(H-ch)/2,cw,ch));
+}else cameraAI(c=>{c.drawImage(cam,(W-cw)/2,(H-ch)/2,cw,ch);correctLight(c)});
 effect();
 if(!screenVideo){g.drawImage(tile,0,0,w,h)}else{
 const width=w*Number($('size').value),height=width*9/16,x=w-width-w*.017,y=w*.017;
@@ -1293,7 +1320,7 @@ if(share&&$('system').checked&&!display.getAudioTracks().length){
  return
 }
 const useCam=$('camera').checked,voice=$('mic').checked;
-const constraints={video:useCam?{width:640,height:360,facingMode:'user'}:false,audio:voice?{noiseSuppression:$('reduce').checked}:false};
+const constraints={video:useCam?{width:{ideal:1280},height:{ideal:720},facingMode:'user',exposureMode:{ideal:'continuous'}}:false,audio:voice?{noiseSuppression:$('reduce').checked}:false};
 const webcam=useCam||voice?await navigator.mediaDevices.getUserMedia(constraints):new MediaStream();streams.push(webcam);
 screenVideo=share?await video(display):null;cam=useCam?await video(webcam):null;
 const screen=display.getVideoTracks()[0];

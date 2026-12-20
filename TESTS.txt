@@ -114,3 +114,15 @@ OBS 33.0.3 core tested Advanced Studio Window Capture (WGC 1235 x 812)
 and Media Source playback of the 1080p MP4. No external broadcast.
 Node controls and Python branding, dependency, dispatch, offline, portrait,
 setup queue and WAV tests passed.
+
+4.4.0-preview.3 | Camera lighting, portrait masks and frame pacing
+Signed EXE --check60 test on Windows: 1920 x 1080 MP4, 716 encoded
+frames over 12.017s (59.58 fps). All 715 transitions passed the motion
+check. Longest frame spacing 33 ms. Captured 18 clicks and all four
+523 Hz tone bursts. Built-in playback completed. The still timing test
+preserved both presentation intervals using just two encoded frames.
+Device check returned microphone signal and a 640 x 480 camera mask.
+Input brightness varied and a dark-camera warning was still reported.
+In-memory camera and sample portrait tests produced foreground masks
+at original brightness, 20 percent brightness and 8 percent brightness.
+These checks measure mask presence and coverage, not perfect edges.

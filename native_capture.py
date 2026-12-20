@@ -115,6 +115,7 @@ class Take:
 
     def run(self):
         streams = []
+        timer = ctypes.windll.winmm.timeBeginPeriod(1)==0
         engine = None
         try:
             if self.sources:
@@ -149,6 +150,8 @@ class Take:
         except Exception as e:
             self.error = str(e) or repr(e)
         finally:
+            if timer:
+                ctypes.windll.winmm.timeEndPeriod(1)
             self.stop.set()
             self.ready = False
             if self.cam:
@@ -225,6 +228,17 @@ class Take:
                 cursor += 960
 
         threading.Thread(target=self.mouse,daemon=True).start()
+        # Hold one video packet until its actual display duration is known.
+        held = None
+        def emit(packet):
+            nonlocal held
+            if held is not None:
+                held.duration = max(1,packet.pts-held.pts)
+                out.mux(held)
+            held = packet
+        previous = None
+        pixels = None
+        last_preview = -1
         start = resume = clock()
         last = -1
         hits = []
@@ -245,13 +259,20 @@ class Take:
                 self.stop.wait(min(.002,max(.0001,(last+1)/fps-self.elapsed)))
                 continue
             if self.cam:
-                pixels = self.cam.grab(copy=False,new_frame_only=False)
+                # Allow a late desktop refresh to arrive without missing the next tick.
+                deadline = start+(tick+.32)/fps
+                while True:
+                    fresh = self.cam.grab(copy=False,new_frame_only=True)
+                    if fresh is not None:
+                        pixels = fresh
+                        break
+                    if clock()>=deadline or self.stop.wait(.0007):
+                        break
                 if pixels is None:
-                    if self.elapsed>2 and not self.frames:
+                    if self.elapsed>1:
                         self.cam.release()
                         self.cam = None
-                        self.backend = "GDI / "+name
-                    self.stop.wait(.002)
+                        self.backend = 'GDI / '+name
                     continue
             else:
                 pixels = np.asarray(screen.grab(m))
@@ -271,16 +292,28 @@ class Take:
             pos = xy(p.x,p.y)
             if not (left<=pos[0]<left+sw and top<=pos[1]<top+sh): pos=(-100,-100)
             overlay(canvas,pos,hits,self.pointer,self.pulse)
-            frame = av.VideoFrame.from_ndarray(canvas,format="bgra")
-            frame.pts,frame.time_base = tick,Fraction(1,fps)
-            for packet in v.encode(frame):
-                out.mux(packet)
+            # Compare after compositing so mouse movement and ripples survive idle desktops.
             sound(self.elapsed-.12)
+            if previous is not None and cv2.norm(canvas,previous,cv2.NORM_INF)<=2:
+                last = tick
+                continue
+            frame = av.VideoFrame.from_ndarray(canvas,format="bgra")
+            frame.pts,frame.time_base = (tick if self.frames else 0),Fraction(1,fps)
+            for packet in v.encode(frame):
+                emit(packet)
             self.frames += 1
-            if self.show_preview and last//(fps//5) != tick//(fps//5):
+            if self.show_preview and self.elapsed-last_preview>=.2:
                 self.preview = Image.fromarray(cv2.cvtColor(cv2.resize(canvas,(320,180)),cv2.COLOR_BGRA2RGB))
+                last_preview = self.elapsed
             last = tick
+            previous,canvas = canvas,previous if previous is not None else np.zeros_like(canvas)
+            view = canvas[top:top+sh,left:left+sw]
         sound(self.elapsed,True)
-        for stream in ([v,audio] if streams else [v]):
-            for packet in stream.encode(None):
+        for packet in v.encode(None):
+            emit(packet)
+        if held is not None:
+            held.duration = max(1,round(self.elapsed*fps)-held.pts)
+            out.mux(held)
+        if streams:
+            for packet in audio.encode(None):
                 out.mux(packet)

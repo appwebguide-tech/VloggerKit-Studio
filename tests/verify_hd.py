@@ -28,7 +28,7 @@ def verify(path, fps):
     print(f'{len(times)} frames in {duration:.3f}s, {len(times)/duration:.2f} fps, {sum(n>3 for n in motion)} visible changes, longest interval {max(np.diff(times)):.3f}s, audio {len(samples)/8000:.3f}s')
     assert 11.9<duration<12.4 and abs(len(samples)/8000-duration)<.25
     assert len(times)/duration >= fps*.95 and min(np.diff(times))>0
-    assert sum(n>3 for n in motion)>len(times)*.5, 'Too few changes on moving test screen'
+    assert sum(n>3 for n in motion)>len(times)*.9, 'Too few changes on moving test screen'
     matches=[]
     for i in range(0,len(samples)-2000,2000):
         spec=np.abs(np.fft.rfft(samples[i:i+2000]))

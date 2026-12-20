@@ -1,4 +1,15 @@
 ;(async()=>{
+ $('lowLight').checked=true;
+ let corrected;
+ const testExposure=value=>{
+  corrected=null;
+  correctLight({getImageData:()=>({data:new Uint8ClampedArray(640*360*4).fill(value)}),
+                putImageData:f=>corrected=f.data})
+ };
+ testExposure(190);assert.equal(corrected,null);
+ testExposure(25);assert(corrected[0]>25);assert.equal(corrected[3],25);
+ testExposure(2);assert.equal(corrected,null);assert.match($('lightStatus').textContent,/shutter/);
+ $('lowLight').checked=false;testExposure(25);assert.equal(corrected,null);
  preset('vlog');assert.equal(bgNumber(),0);assert.equal(cameraMode(),'');
  api=async path=>{assert.equal(path,'check-matte');return {time:14,name:'Test'}};await $('checkPortrait').onclick();assert.match($('checkResult').textContent,/Test ready/);
  const draws=[],targets=[],calls=[],completed=[];
