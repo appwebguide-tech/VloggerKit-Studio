@@ -22,3 +22,7 @@ dependencies.json
 *.pem
 *.key
 .pytest_cache/
+
+/build/
+/dist/
+/*.spec
