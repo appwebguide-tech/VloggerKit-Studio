@@ -7,7 +7,8 @@ import dependencies as dep
 from launcher import remember,working
 
 def main():
-    root=tk.Tk();root.title('VloggerKit Studio 4.3.3 • Dependencies');root.geometry('920x610')
+    root=tk.Tk();root.title('VloggerKit Studio 4.4.0 • Dependencies');root.geometry('920x610')
+    if os.name=='nt': root.iconbitmap(default=str(Path(__file__).with_name('VloggerKit.ico')))
     for text in ('Verified tools and installed packages','Choose only trusted programs. Tool changes apply on the next use. Python changes require a restart.'):
         ttk.Label(root,text=text,font=('Segoe UI',15 if text.startswith('Verified') else 10)).pack(anchor='w',padx=15,pady=4)
     box=ttk.Frame(root);box.pack(fill='both',expand=True,padx=14,pady=8)

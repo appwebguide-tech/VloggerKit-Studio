@@ -57,6 +57,7 @@ def main():
     from tkinter import ttk,filedialog,messagebox
     rid,subject,text=draft()
     root=tk.Tk();root.title(APP+' • Report a problem')
+    if os.name=='nt': root.iconbitmap(default=str(Path(__file__).with_name('VloggerKit.ico')))
     ttk.Label(root,text='To '+ADDRESS+'   |   '+subject).pack(pady=10)
     ttk.Label(root,text='Describe the issue and review this editable draft. Remove private details. Check any screenshot before attaching it.').pack(padx=12)
     box=tk.Text(root,width=96,height=22,wrap='word');box.pack(fill='both',expand=True,padx=12,pady=10)

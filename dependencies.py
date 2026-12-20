@@ -4,7 +4,7 @@ from pathlib import Path
 from importlib import metadata
 from datetime import datetime,timezone
 
-VERSION='4.3.3'
+VERSION='4.4.0'
 HOME=Path(__file__).resolve().parent
 STATE=Path(os.environ.get('LOCALAPPDATA') or Path.home()/'.local'/'share')/'ToonDesk'
 FILE=STATE/'dependencies.json'

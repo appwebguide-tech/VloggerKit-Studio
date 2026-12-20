@@ -5,10 +5,13 @@ import sys
 from pathlib import Path
 
 home = Path(__file__).resolve().parent
-program = 'studio.py'
-if len(sys.argv) > 1:
+program = 'desktop.py'
+if sys.argv[1:] == ['--advanced']:
+    program = 'studio.py'
+    sys.argv.pop()
+elif len(sys.argv) > 1 and sys.argv[1:] != ['--check']:
     requested = Path(sys.argv[1])
-    if requested not in [home / name for name in ('editor.py', 'manager.py', 'support.py')]:
+    if requested not in [home / name for name in ('studio.py', 'editor.py', 'manager.py', 'support.py')]:
         raise SystemExit('Unsupported helper')
     program = requested.name
     del sys.argv[1]

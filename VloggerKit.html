@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>VloggerKit Studio 4.3.3</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>VloggerKit Studio 4.4.0</title>
 <style>
 *{box-sizing:border-box}body{background:#101217;color:#eff1fa;font:15px/1.5 system-ui;margin:4vh auto;width:min(94%,1090px);color-scheme:dark}
 header,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:20px}strong{font-size:24px;letter-spacing:-1px}b,a{color:#71e5c1}small{letter-spacing:2px;font-weight:bold;color:#aeb8cf}
@@ -28,7 +28,7 @@ article,aside,.panel{min-width:0}.panels{display:grid;grid-template-columns:1fr 
 @media(max-width:490px){#tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #review{margin:16px 0;padding:16px;border:1px solid #416258;scroll-margin-top:90px}#review .row{gap:8px}#review small{margin-right:auto}#review button{font-size:14px;padding:10px}#review label{flex:1;min-width:130px}#review label:first-child{flex:2}#review select{margin-bottom:12px}#watch{display:block;width:100%;max-height:45vh;background:#08090e;border-radius:10px;margin:0 0 12px}#watch.sound{height:60px}#watchTake{background:#71e5c1;color:#102421}#editTake{background:#dfd6ff;color:#231a37}#reviewMsg{overflow-wrap:anywhere}
 </style>
-<header><strong><b>◉</b> VloggerKit Studio</strong><small>4.3.3 &nbsp; / &nbsp; Record. Edit. Go live.</small></header>
+<header><strong><b>◉</b> VloggerKit Studio</strong><small>4.4.0 &nbsp; / &nbsp; Record. Edit. Go live.</small></header>
 <nav class=row><a href="#studio">Preview</a><a href="#identity">Channel logo</a><a href="#musicDesk">Music Desk</a><a href="#compose">Composition</a><a href="#cursor">Pointer</a><a href="#direct">YouTube</a><a href="#dependencies">Dependencies</a><button id=report>Report a problem</button><span id=state>Ready</span></nav>
 <section class="panel presets">
 <small>QUICK SETUP</small>
@@ -256,7 +256,7 @@ setInterval(health,5000);
 $('scan').disabled=$('manage').disabled=!local;
 $('scan').onclick=async()=>{try{$('depInfo').textContent='Checking…';await api('rescan');setTimeout(health,350)}catch(e){tell(e.message)}};
 $('manage').onclick=()=>api('manager').catch(e=>tell(e.message));
-$('report').onclick=()=>{if(local)api('support').catch(e=>tell(e.message));else location.href='mailto:appwebguide@gmail.com?subject=VloggerKit%20Studio%204.3.3%20issue'};
+$('report').onclick=()=>{if(local)api('support').catch(e=>tell(e.message));else location.href='mailto:appwebguide@gmail.com?subject=VloggerKit%20Studio%204.4.0%20issue'};
 function noteFailure(kind){if(local)api('browser-error',kind).catch(()=>{})}
 if(local){window.addEventListener('error',()=>noteFailure('script'));window.addEventListener('unhandledrejection',()=>noteFailure('promise'))}
 health();
@@ -710,6 +710,9 @@ function cameraPending(live=false){
  $('status').textContent='Camera background is not ready. Check person detection below the preview before starting.';return true
 }
 function begin(){stopListen();stopReview();
+ if($('capture').checked&&$('system').checked&&(!sharedTrack||sharedTrack.readyState==='ended'||sharedTrack.muted||sharedTrack.enabled===false)){
+  $('rec').textContent='● Record';$('status').textContent=audioIssue();return
+ }
  const warnings=[audioIssue(),pointerIssue()].filter(Boolean);
  if(warnings.length&&!window.confirm(warnings.join('\n')+'\n\nRecord anyway? Cancel to fix the preview.')){
   $('rec').textContent='● Record';$('status').textContent='Recording cancelled. Check preview warnings.';return
@@ -1223,6 +1226,17 @@ $('live').textContent='Open live output ↗';$('liveMsg').textContent='Output cl
 $('live').onclick=()=>{stopListen();
 if(popup)return endLive();
 if(cameraPending(true))return;stopReview();
+if(document.documentElement?.hasAttribute('data-desktop')){
+ const v=document.createElement('video');
+ v.muted=true;v.autoplay=true;v.srcObject=streams[2];
+ v.style='position:fixed;inset:0;width:100vw;height:100vh;object-fit:contain;background:black;z-index:99999';
+ v.title='Double-click to close live output';
+ const escape=e=>{if(e.key==='Escape')endLive()};
+ v.ondblclick=endLive;document.addEventListener('keydown',escape);
+ document.body.append(v);
+ popup={closed:false,close(){document.removeEventListener('keydown',escape);v.remove();v.srcObject=null}};
+ master.connect(audio.destination);audio.resume();return
+}
 popup=window.open('','_blank','popup,width=960,height=540');
 if(!popup){$('liveMsg').textContent='Allow pop-ups for this file and retry.';return}
 const doc=popup.document;doc.title='VloggerKit Studio Live';doc.body.style='margin:0;background:black;overflow:hidden';
@@ -1274,6 +1288,10 @@ if(share){
 }
 else{const blank=blankSource=document.createElement('canvas');blank.width=1280;blank.height=720;display=blank.captureStream(1);blank.getContext('2d').fillRect(0,0,1280,720)}
 streams.push(display);
+if(share&&$('system').checked&&!display.getAudioTracks().length){
+ closeAll('Computer audio unavailable. Set up preview again, select Entire Screen and turn on “Also share system audio” before sharing. To continue without it, untick Request computer audio.');
+ return
+}
 const useCam=$('camera').checked,voice=$('mic').checked;
 const constraints={video:useCam?{width:640,height:360,facingMode:'user'}:false,audio:voice?{noiseSuppression:$('reduce').checked}:false};
 const webcam=useCam||voice?await navigator.mediaDevices.getUserMedia(constraints):new MediaStream();streams.push(webcam);

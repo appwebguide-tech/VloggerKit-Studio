@@ -4,9 +4,22 @@
 
 A Windows-first, local screen recording and content creation toolkit for tutorials, demonstrations and webcam videos.
 
-![Version](https://img.shields.io/badge/version-4.3.3-blue) ![Platform](https://img.shields.io/badge/platform-Windows-blue) ![Status](https://img.shields.io/badge/status-preview-orange)
+![Version](https://img.shields.io/badge/version-4.4.0-blue) ![Platform](https://img.shields.io/badge/platform-Windows-blue) ![Status](https://img.shields.io/badge/status-preview-orange)
 
-## Features
+## Windows native preview
+
+Download the Windows x64 EXE from [Releases](https://github.com/appwebguide-tech/VloggerKit-Studio/releases). The desktop recorder and player run without a browser, Python installation or external FFmpeg. System audio records all sound sent to the default Windows playback device. Microphone capture is off by default.
+
+1. Select a display, maximum width, pointer and click effect.
+2. Press Record. The window minimizes by default. Restore it for pause and stop, or press F8 to stop.
+3. Use Play take to review the saved Combined.webm. Recordings opens the destination folder. Set TOONDESK_FOLDER before launch to override the default.
+4. For a local diagnostic, launch the EXE with `--check`. After five seconds it records the primary screen and Windows sounds for twelve seconds. Click the targets, listen for four tones and review the automatic playback. Esc stops capture. Nothing is uploaded.
+
+Advanced Studio retains the composition, camera, music, separate tracks, overlays and live output tools using the Windows WebView2 runtime. Use Escape or double-click to exit its live view. This mode still uses web media permissions. External services open their own links. Optional AI, transcription, OCR and external export tools need separate setup. The portable runtime does not include optional Python models or packages. Use the source setup for those workflows.
+
+Build on Windows x64 using Python 3.12 in a clean virtual environment. Run `python -m pip install -r requirements-windows.txt`, then `.\build-windows.ps1`. Output goes to dist.
+
+## Advanced Studio features
 
 - Screen and webcam capture, microphone and browser-supported computer audio.
 - Mouse click animations and combined or separate recording tracks.
@@ -15,7 +28,7 @@ A Windows-first, local screen recording and content creation toolkit for tutoria
 - Music mixing, channel branding and external YouTube Studio and OBS links.
 - Dependency discovery and sequential installation.
 
-## Getting started
+## Running the original browser mode from source
 
 1. Download and extract the complete project to a writable folder on Windows.
 2. Install Python 3.12 if it is not already available.

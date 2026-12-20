@@ -6,6 +6,7 @@ import media as m
 import support
 support.hooks("Editor")
 root=tk.Tk();root.title('VloggerKit Studio   /   Cut room');root.geometry('880x710')
+if os.name=='nt': root.iconbitmap(default=str(Path(__file__).with_name('VloggerKit.ico')))
 m.RECORD.mkdir(parents=True,exist_ok=True)
 style=ttk.Style();style.theme_use('clam');style.configure('TButton',padding=7)
 src=tk.StringVar();voice=tk.StringVar();status=tk.StringVar(value='Choose a clip. Each export creates a new file beside the original.')

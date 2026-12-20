@@ -87,3 +87,12 @@ Physical Windows camera, microphone, screen or pointer, global shortcuts, actual
 Windows browser permissions, native Tk interface, GPU encoders, dependency
 installers, optional OCR/AI/Whisper models, OAuth, YouTube network transport,
 OBS audio routing and long-duration use. No claim of glitch-free performance.
+
+4.4.0-preview.1 | Native Windows x64
+The packaged --check test on a 2048 x 1280 Windows display produced a
+1280 x 800 Combined.webm with 175 frames over 12 seconds. Native playback
+completed. tests/verify_native.py verified cursor and ripple pixels and
+four 523 Hz tones recorded through WASAPI loopback with microphone off.
+Advanced Studio opened. Full camera, AI, mic, OBS and multimonitor testing
+remains outstanding. Run python tests/verify_native.py PATH_TO_COMBINED_WEBM
+after clicking the targets during a local --check test.

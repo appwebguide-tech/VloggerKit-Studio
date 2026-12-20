@@ -253,6 +253,17 @@ if __name__=='__main__':
     root='/'+secrets.token_urlsafe(24)+'/'
     url='http://'+host+root
     print('Open in Chrome or Edge. Keep this window running. Ctrl+C stops the helper.\n'+url+'\nRecordings: '+str(RECORD),flush=True)
+    if getattr(sys,'frozen',False) or os.getenv('VLOGGERKIT_EMBEDDED')=='1':
+        import webview
+        page=page.replace('<html lang=en>', '<html lang=en data-desktop>')
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        try:
+            webview.create_window('VloggerKit Advanced Studio',url,width=1250,height=850)
+            webview.start(gui='edgechromium')
+        finally:
+            server.shutdown()
+            server.server_close()
+        sys.exit()
     if not os.getenv('NO_BROWSER'):webbrowser.open(url)
     try:server.serve_forever()
     except KeyboardInterrupt:server.server_close()

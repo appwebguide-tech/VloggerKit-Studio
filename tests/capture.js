@@ -7,7 +7,8 @@
  $('system').checked=true;
  window.confirm=message=>{assert.match(message,/Computer audio unavailable/);return false};
  await $('connect').onclick();assert.equal(options.systemAudio,'include');
- assert(audioIssue());begin();assert(!active);$('end').onclick();
+ assert.match($('status').textContent,/Also share system audio/);
+ assert(!active&&$('rec').disabled&&!$('connect').disabled&&streams.length===0);
  navigator.mediaDevices.getDisplayMedia=request;
  $('mic').checked=true;
  $('pulse').selectedIndex=1;$('pulse').onchange();assert($('track').checked);
@@ -15,7 +16,7 @@
  assert.equal(meters.length,2);
  meters[1][0].getFloatTimeDomainData=a=>a.fill(.4);duck();assert(!heard);
  sharedNode.getFloatTimeDomainData=a=>a.fill(.2);duck();assert(heard&&!audioIssue());
- track.muted=true;assert(audioIssue());track.muted=false;
+ track.muted=true;assert(audioIssue());window.confirm=()=>true;begin();assert(!active);track.muted=false;
  track.getSettings=()=>({displaySurface:'monitor'});$('monitor').value=0;syncFeed();
  const old=feed;syncFeed();old.onmessage({data:'[30,30,1]'});assert(!clickCount);
  $('sound').selectedIndex=3;
