@@ -9,7 +9,7 @@ program = 'desktop.py'
 if sys.argv[1:] == ['--advanced']:
     program = 'studio.py'
     sys.argv.pop()
-elif len(sys.argv) > 1 and sys.argv[1:] != ['--check']:
+elif len(sys.argv) > 1 and sys.argv[1:] not in (['--check'],['--check60'],['--devices']):
     requested = Path(sys.argv[1])
     if requested not in [home / name for name in ('studio.py', 'editor.py', 'manager.py', 'support.py')]:
         raise SystemExit('Unsupported helper')

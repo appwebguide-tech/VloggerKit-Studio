@@ -96,3 +96,21 @@ four 523 Hz tones recorded through WASAPI loopback with microphone off.
 Advanced Studio opened. Full camera, AI, mic, OBS and multimonitor testing
 remains outstanding. Run python tests/verify_native.py PATH_TO_COMBINED_WEBM
 after clicking the targets during a local --check test.
+
+4.4.0-preview.2 | Native HD and device tests
+Tested packaged capture on a 2048 x 1280 primary display with Intel Arc
+graphics and RTX 4050 Laptop NVENC. H.264/AAC MP4, 1920 x 1080, 12 s.
+--check    361 frames, 30.00 fps, 360 visible changes, 6 clicks
+--check60  718 frames, 59.75 fps, 559 visible changes, 5 clicks
+Both completed native playback and contained all four Windows tones.
+The frame count includes repeated screen content. No fixed delivery guarantee.
+tests/verify_hd.py checks timestamps, screen motion and decoded audio.
+Device checks recorded levels in memory only. The 44.1 kHz microphone
+returned signal. The 640 x 480 camera was very dark. MediaPipe loaded
+in the EXE but could not reliably isolate a foreground in that image.
+Separate source tests returned a portrait mask on a camera frame and a
+Matplotlib sample portrait. Mic-only and mixed audio pause/resume passed.
+OBS 33.0.3 core tested Advanced Studio Window Capture (WGC 1235 x 812)
+and Media Source playback of the 1080p MP4. No external broadcast.
+Node controls and Python branding, dependency, dispatch, offline, portrait,
+setup queue and WAV tests passed.

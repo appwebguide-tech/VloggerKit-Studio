@@ -78,9 +78,13 @@ def main():
     except AttributeError:
         user.SetProcessDPIAware()
     RECORD.mkdir(parents=True,exist_ok=True)
+    if sys.argv[1:] == ['--devices']:
+        from device_check import devices
+        (RECORD/'Device-check.txt').write_text(devices(),encoding='utf8')
+        return
     root = tk.Tk()
     if os.name=='nt': root.iconbitmap(default=str(Path(__file__).with_name('VloggerKit.ico')))
-    root.title('VloggerKit Studio 4.4  /  Native recorder')
+    root.title('VloggerKit Studio 4.4 Preview 2  /  Native recorder')
     root.configure(bg=BG,padx=28,pady=22)
     root.resizable(False,False)
     def text(parent,s,size=11,color=WHITE):
@@ -105,7 +109,7 @@ def main():
         f = tk.Frame(inputs,bg=BG)
         f.pack(side='left',padx=(0,12))
         text(f,label)
-        box = ttk.Combobox(f,values=items,width=17,state='readonly',font=('Segoe UI',10))
+        box = ttk.Combobox(f,values=items,width=14,state='readonly',font=('Segoe UI',10))
         box.current(0)
         box.pack()
         controls.append(box)
@@ -113,7 +117,8 @@ def main():
     with mss.MSS() as sc:
         screens = [f"{i}  ·  {m['width']} × {m['height']}" for i,m in enumerate(sc.monitors[1:],1)]
     display = select('Display',screens)
-    width = select('Max width',['1280','1920','2560','3840'])
+    width = select('Resolution',['1080p','720p','1440p','2160p'])
+    rate = select('Target FPS',['30','60'])
     pointer = select('Pointer',['Mint orbit','Focus dot','Spotlight','Off'])
     pulse = select('Click animation',['Ripple','Starburst','Off'])
     options = row()
@@ -129,7 +134,7 @@ def main():
     minimize = checkbox('Minimize on record',True)
     preview = tk.Label(root,bg=PANEL,fg=MINT,text='Live preview appears while recording',height=5)
     preview.pack(fill='x',pady=8)
-    status = text(root,'Ready  •  WebM video',11,MINT)
+    status = text(root,'Ready  •  H.264 MP4',11,MINT)
     status.configure(wraplength=720,justify='left')
     take = last = None
     closing = False
@@ -137,7 +142,7 @@ def main():
         nonlocal take
         if take:
             return
-        take = Take(display.current()+1,int(width.get()),pointer.get(),pulse.get(),system.get(),mic.get())
+        take = Take(display.current()+1,int(width.get()[:-1])*16//9,pointer.get(),pulse.get(),system.get(),mic.get(),int(rate.get()),not minimize.get())
         for c in controls:
             c.configure(state='disabled')
         stop.configure(state='normal')
@@ -162,7 +167,7 @@ def main():
             if not take.stop.is_set():
                 state = 'Paused' if take.paused else 'Recording' if take.ready else 'Starting'
                 signal = ('Speaker level '+str(take.level) if take.heard else 'Waiting for sound') if system.get() else 'System audio off'
-                status.configure(text=f'{state}   {take.elapsed:.1f} s    •    {take.clicks} clicks    •    {signal}')
+                status.configure(text=f'{state}   {take.elapsed:.1f} s    •    {take.clicks} clicks    •    {signal}    •    {take.frames/max(.01,take.elapsed):.1f} fps  {take.backend}')
             root.after(100,poll)
             return
         root.deiconify()
@@ -176,7 +181,7 @@ def main():
         if take.path:
             last = take.path
         warning = '  •  No speaker sound detected' if system.get() and not take.heard else ''
-        status.configure(text=(f'Saved {take.elapsed:.1f} s  •  {take.clicks} clicks'+warning if take.path else 'No recording saved'))
+        status.configure(text=(f'Saved {take.elapsed:.1f} s  •  {take.frames/max(.01,take.elapsed):.1f} fps  {take.backend}  •  {take.clicks} clicks'+warning if take.path else 'No recording saved'))
         take = None
         if closing:
             root.destroy()
@@ -185,7 +190,7 @@ def main():
             take.paused = not take.paused
             pause.configure(text='Resume' if take.paused else 'Pause')
     def review():
-        path = last or filedialog.askopenfilename(initialdir=RECORD,filetypes=[('WebM','*.webm')])
+        path = last or filedialog.askopenfilename(initialdir=RECORD,filetypes=[('Video','*.mp4 *.webm')])
         if path:
             playback(root,path)
     def launch(name,*args):
@@ -198,7 +203,26 @@ def main():
     stop.configure(state='disabled')
     controls.append(button(bar,'Play take',review))
     button(bar,'Recordings',lambda:os.startfile(RECORD))
+    def inspect_devices():
+        if not messagebox.askokcancel('Check devices','Sample the microphone and camera in memory and run portrait AI? The first use may download the model. No media is saved.'):
+            return
+        status.configure(text='Checking microphone, camera and AI…')
+        for c in controls:
+            c.configure(state='disabled')
+        def done(result):
+            status.configure(text=result)
+            for c in controls:
+                c.configure(state='readonly' if isinstance(c,ttk.Combobox) else 'normal')
+        def run():
+            try:
+                from device_check import devices
+                result = devices()
+            except Exception as exc:
+                result = str(exc)
+            root.after(0,done,result)
+        threading.Thread(target=run,daemon=True).start()
     tools = row()
+    controls.append(button(tools,'Check devices',inspect_devices))
     controls.append(button(tools,'Advanced Studio',lambda:launch('studio.py')))
     button(tools,'Editor',lambda:launch('editor.py',*([last] if last else [])))
     button(tools,'Dependencies',lambda:launch('manager.py'))
@@ -212,7 +236,7 @@ def main():
         else:
             root.destroy()
     root.protocol('WM_DELETE_WINDOW',close)
-    if sys.argv[1:] == ['--check']:
+    if sys.argv[1:] in (['--check'],['--check60']):
         check(root)
     root.mainloop()
 
@@ -233,9 +257,13 @@ def check(root):
     card.attributes('-fullscreen',True)
     title = tk.Label(card,bg='#112f62',fg='white',font=('Segoe UI',28,'bold'))
     title.pack(expand=True)
+    track = tk.Canvas(card,width=800,height=24,bg='#112f62',highlightthickness=0)
+    track.pack()
+    marker = track.create_rectangle(0,4,70,20,fill=MINT,outline='')
     targets = tk.Frame(card,bg='#112f62')
     targets.pack(expand=True)
-    take = Take(1,1280,'Mint orbit','Ripple',True,False)
+    fps = 60 if '--check60' in sys.argv else 30
+    take = Take(1,1920,'Mint orbit','Ripple',True,False,fps,False)
     for i in range(3):
         b = tk.Button(targets,text=str(i+1),font=('Segoe UI',32,'bold'),width=5,
                       bg='#234584',fg='white',relief='flat',pady=28)
@@ -248,17 +276,23 @@ def check(root):
         take.stop.set()
     card.protocol('WM_DELETE_WINDOW',cancel)
     card.bind('<Escape>',cancel)
+    tone_times = [1,4,7,10]
     def tick():
         if take.thread.is_alive():
+            if take.ready and tone_times and take.elapsed>=tone_times[0]:
+                tone_times.pop(0)
+                threading.Thread(target=beep,daemon=True).start()
+            track.coords(marker, int(take.elapsed*180)%720, 4, int(take.elapsed*180)%720+70, 20)
             title.configure(text=f'Click the targets   /   {max(0,12-take.elapsed):.1f} s')
             if take.elapsed>=12:
                 take.stop.set()
-            root.after(75,tick)
+            root.after(10,tick)
             return
         card.destroy()
         if take.path:
+            take.path.with_suffix('.txt').write_text(f'{take.backend} {take.frames} frames in {take.elapsed:.3f}s, {take.clicks} clicks',encoding='utf8')
             playback(root,take.path)
-            root.after(15500,root.destroy)
+            root.after(17500,root.destroy)
         else:
             messagebox.showerror('Test failed',take.error or 'Stopped')
             root.destroy()
@@ -273,8 +307,6 @@ def check(root):
             root.after(1000,countdown,n-1)
         else:
             take.thread.start()
-            for i in (1,4,7,10):
-                root.after(i*1000,lambda:threading.Thread(target=beep,daemon=True).start())
             tick()
     countdown(5)
 

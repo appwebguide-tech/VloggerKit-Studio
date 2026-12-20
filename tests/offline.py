@@ -3,13 +3,13 @@ from pathlib import Path
 os.chdir(Path(__file__).resolve().parents[1]);sys.path.insert(0,str(Path.cwd()))
 with tempfile.TemporaryDirectory() as d:
  os.environ.update(NO_BROWSER='1',TOONDESK_FOLDER=d)
- import media
+ import media,dependencies
  src=Path(d)/'input.webm'
  media.run(['-loglevel','error','-f','lavfi','-i','testsrc2=size=640x360:rate=30:duration=4','-f','lavfi','-i','sine=duration=4','-c:v','libvpx','-speed','8','-threads','3','-c:a','libopus',src])
  p=subprocess.Popen([sys.executable,'studio.py'],stdout=subprocess.PIPE,text=True)
  try:
   p.stdout.readline();url=p.stdout.readline().strip()
-  assert 'VloggerKit Studio 4.3.3' in urllib.request.urlopen(url).read().decode()
+  assert 'VloggerKit Studio '+dependencies.VERSION in urllib.request.urlopen(url).read().decode()
   def post(q,body=b''):
    req=urllib.request.Request(url+q,body,{'Origin':url.rsplit('/',2)[0],'X-Studio':'4'})
    return json.load(urllib.request.urlopen(req))

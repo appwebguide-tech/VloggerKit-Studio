@@ -106,6 +106,7 @@ def recording(key):
     sid,_,label=key.partition('/')
     if not re.fullmatch(SESSION,sid) or label not in TRACKS:raise ValueError('Unknown recording')
     path=RECORD/sid/(label+'.webm')
+    if label=='Combined' and not path.exists():path=path.with_suffix('.mp4')
     if path.resolve()!=RECORD.resolve()/sid/path.name or not path.is_file() or not path.stat().st_size:
         raise ValueError('Recording unavailable. Refresh recordings or check the take folder.')
     return path
@@ -144,7 +145,7 @@ def stream_take(handler,key):
                 handler.end_headers()
                 return
         handler.send_response(206 if requested else 200)
-        handler.send_header('Content-Type','audio/webm' if path.stem in ('Voice','Music','Clicks') else 'video/webm')
+        handler.send_header('Content-Type','audio/webm' if path.stem in ('Voice','Music','Clicks') else 'video/mp4' if path.suffix=='.mp4' else 'video/webm')
         handler.send_header('Cache-Control','private, no-store')
         handler.send_header('Cross-Origin-Resource-Policy','same-origin')
         handler.send_header('Accept-Ranges','bytes')

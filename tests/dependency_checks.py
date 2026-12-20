@@ -51,7 +51,7 @@ with tempfile.TemporaryDirectory() as tmp:
     except Exception as e:support.record('Editor',e)
     uid,subject,body=support.draft()
     assert 'VloggerKit Studio' in subject
-    assert 'XYZ' not in body and tmp not in body and '4.3.3' in body
+    assert 'XYZ' not in body and tmp not in body and d.VERSION in body
     msg=BytesParser(policy=policy.default).parsebytes(support.store(uid,subject,body).read_bytes())
     assert str(msg['To'])=='appwebguide@gmail.com' and 'Editor' in msg.get_content()
     print('Local draft, version, address, sanitized diagnostics passed')

@@ -1,4 +1,4 @@
-"""Windows desktop recorder. GDI frames and WASAPI packets share one monotonic clock."""
+"""Windows desktop recorder. DirectX frames and WASAPI packets share one monotonic clock."""
 import audioop
 import ctypes
 import math
@@ -13,7 +13,9 @@ from fractions import Fraction
 import av
 import mss
 import pyaudiowpatch as pa
-from PIL import Image, ImageDraw
+from PIL import Image
+import cv2
+import numpy as np
 from media import RECORD
 
 user = ctypes.windll.user32
@@ -21,36 +23,75 @@ clock = time.perf_counter
 
 
 def overlay(image, pos, hits, pointer, pulse):
-    d = ImageDraw.Draw(image, 'RGBA')
-    x, y = pos
-    if pointer == 'Spotlight':
-        layer = Image.new('RGBA', image.size, (0, 5, 20, 115))
-        ImageDraw.Draw(layer).ellipse((x-70,y-70,x+70,y+70), fill=(0,0,0,0))
-        image.paste(layer, mask=layer)
-    if pointer == 'Mint orbit':
-        d.ellipse((x-17,y-17,x+17,y+17), (20,200,150,55), '#63ffda', 3)
-    if pointer == 'Focus dot':
-        d.ellipse((x-7,y-7,x+7,y+7),'#16caa5','white',2)
-    elif pointer != 'Off':
-        d.polygon([(x,y),(x+4,y+21),(x+9,y+15),(x+15,y+24),(x+19,y+21),
-                   (x+13,y+12),(x+21,y+11)], '#ffffff', '#102331', 2)
+    x,y = pos
+    mint = (218,255,99,255)
+    if 0<=x<image.shape[1] and 0<=y<image.shape[0]:
+        if pointer=='Spotlight':
+            mask = np.zeros(image.shape[:2],np.uint8)
+            cv2.circle(mask,pos,80,255,-1)
+            dim = cv2.convertScaleAbs(image,alpha=.5)
+            cv2.copyTo(image,mask,dim)
+            image[:] = dim
+        if pointer=='Mint orbit':
+            cv2.circle(image,pos,22,mint,4,cv2.LINE_AA)
+        if pointer=='Focus dot':
+            cv2.circle(image,pos,9,mint,-1,cv2.LINE_AA)
+        elif pointer!='Off':
+            arrow = np.array([(0,0),(4,24),(10,16),(16,26),(21,23),(14,13),(24,12)],np.int32)+pos
+            cv2.fillPoly(image,[arrow],(255,255,255,255))
+            cv2.polylines(image,[arrow],True,(40,25,10,255),2,cv2.LINE_AA)
     for a,b,t,right in hits:
         f = (clock()-t)/.55
-        if not 0 <= f < 1:
+        if not 0<=f<1: continue
+        r = 12+int(58*(2*f-f*f))
+        pen = (50,160,255,255) if right else (180,250,35,255)
+        size = max(1,round(6*(1-f)))
+        if pulse=='Ripple':
+            cv2.circle(image,(a,b),r,pen,size,cv2.LINE_AA)
+        elif pulse=='Starburst':
+            for angle in range(10):
+                u,v = math.cos(angle*math.pi/5),math.sin(angle*math.pi/5)
+                cv2.line(image,(a+int(r*u),b+int(r*v)),
+                         (a+int((r+14)*u),b+int((r+14)*v)),pen,size,cv2.LINE_AA)
+
+
+def directx(m):
+    # DXcam selects the primary output by default. Never substitute another monitor.
+    if m['left'] or m['top']:
+        return None
+    cam = None
+    try:
+        import dxcam
+        cam = dxcam.create(output_color='BGRA')
+        if (cam.width,cam.height)==(m['width'],m['height']):
+            return cam
+    except Exception:
+        pass
+    if cam:
+        cam.release()
+    return None
+
+
+def encoder(w,h,fps):
+    for name,fmt,opts in [
+        ('h264_nvenc','bgra',dict(preset='p1',tune='ull',zerolatency='1')),
+        ('libx264','yuv420p',dict(preset='ultrafast',tune='zerolatency'))]:
+        try:
+            ctx = av.CodecContext.create(name,'w')
+            ctx.width,ctx.height,ctx.pix_fmt = w,h,fmt
+            ctx.time_base = Fraction(1,fps)
+            ctx.options = opts
+            ctx.open()
+            return name,fmt,opts
+        except av.FFmpegError:
             continue
-        r = 10+int(40*(2*f-f*f))
-        color = (255,160,50) if right else (35,250,180)
-        ink = (*color, int(255*(1-f)))
-        if pulse == 'Ripple':
-            d.ellipse((a-r,b-r,a+r,b+r), outline=ink, width=4)
-        elif pulse == 'Starburst':
-            for i in range(10):
-                u,v = math.cos(i*math.pi/5), math.sin(i*math.pi/5)
-                d.line((a+r*u,b+r*v,a+(r+12)*u,b+(r+12)*v), ink, 4)
+    raise RuntimeError('No usable H.264 encoder')
 
 
 class Take:
-    def __init__(self, monitor, width, pointer, pulse, system, mic):
+    def __init__(self, monitor, width, pointer, pulse, system, mic, fps=30, preview=True):
+        self.fps,self.show_preview = fps,preview
+        self.backend,self.frames,self.cam = "",0,None
         self.monitor, self.width = monitor, width
         self.pointer, self.pulse = pointer, pulse
         self.sources = [k for k,on in [('system',system),('mic',mic)] if on]
@@ -101,15 +142,17 @@ class Take:
             folder = RECORD/(str(int(time.time()*1000))+'-'+secrets.token_hex(4))
             folder.mkdir(parents=True)
             partial = folder/'Combined.partial'
-            with mss.MSS() as screen, av.open(str(partial),'w',format='webm') as out:
+            with mss.MSS() as screen, av.open(str(partial),'w',format='mp4') as out:
                 self.encode(screen,out,streams)
-            if self.elapsed > 0:
-                self.path = partial.rename(folder/'Combined.webm')
+            if self.frames > 0:
+                self.path = partial.rename(folder/'Combined.mp4')
         except Exception as e:
             self.error = str(e) or repr(e)
         finally:
             self.stop.set()
             self.ready = False
+            if self.cam:
+                self.cam.release()
             for _,stream,_ in streams:
                 stream.close()
             if engine:
@@ -117,18 +160,28 @@ class Take:
 
     def encode(self,screen,out,streams):
         m = screen.monitors[self.monitor]
-        w = min(self.width,m['width'])//2*2
-        h = round(m['height']*w/m['width']/2)*2
+        fps = self.fps
+        w,h = self.width,round(self.width*9/32)*2
+        scale = min(w/m['width'],h/m['height'])
+        sw,sh = round(scale*m['width']),round(scale*m['height'])
+        left,top = (w-sw)//2,(h-sh)//2
         def xy(x,y):
-            return round((x-m['left'])*w/m['width']),round((y-m['top'])*h/m['height'])
-        v = out.add_stream('libvpx',rate=30)
-        v.width,v.height,v.pix_fmt = w,h,'yuv420p'
-        v.bit_rate = w*h*5
-        v.options = {'deadline':'realtime','cpu-used':'8','lag-in-frames':'0','threads':'6'}
+            return left+round((x-m['left'])*scale),top+round((y-m['top'])*scale)
+        # Initialize desktop duplication before NVENC on hybrid graphics laptops.
+        self.cam = directx(m)
+        name,fmt,opts = encoder(w,h,fps)
+        v = out.add_stream(name,rate=fps)
+        v.width,v.height,v.pix_fmt = w,h,fmt
+        v.bit_rate = int(w*h*(8 if fps==60 else 5))
+        v.options = opts
+        self.backend = ('DXGI' if self.cam else 'GDI')+' / '+name
+        canvas = np.zeros((h,w,4),dtype=np.uint8)
+        view = canvas[top:top+sh,left:left+sw]
         if streams:
-            audio = out.add_stream('libopus',rate=48000)
+            audio = out.add_stream('aac',rate=48000)
             audio.layout = 'stereo'
             audio.bit_rate = 128000
+        out.start_encoding()
         pending = [{} for _ in streams]
         cursor = 0
 
@@ -187,35 +240,45 @@ class Take:
                 hits.clear()
                 continue
             self.elapsed = clock()-start
-            tick = int(self.elapsed*30)
+            tick = int(self.elapsed*fps)
             if tick<=last:
-                self.stop.wait(.003)
+                self.stop.wait(min(.002,max(.0001,(last+1)/fps-self.elapsed)))
                 continue
-            snap = screen.grab(m)
-            # Scale the packed screen pixels in libswscale before drawing overlays.
-            raw = av.VideoFrame(snap.width,snap.height,'bgra')
-            plane = raw.planes[0]
-            if plane.line_size == snap.width*4:
-                plane.update(snap.raw)
-                im = raw.reformat(width=w,height=h,format='rgb24',interpolation='FAST_BILINEAR').to_image()
+            if self.cam:
+                pixels = self.cam.grab(copy=False,new_frame_only=False)
+                if pixels is None:
+                    if self.elapsed>2 and not self.frames:
+                        self.cam.release()
+                        self.cam = None
+                        self.backend = "GDI / "+name
+                    self.stop.wait(.002)
+                    continue
             else:
-                im = Image.frombytes('RGB',snap.size,snap.bgra,'raw','BGRX').resize((w,h))
+                pixels = np.asarray(screen.grab(m))
+            if pixels.shape[:2]!=(m['height'],m['width']):
+                raise RuntimeError('Display size changed. Restart capture.')
+            if left or top:
+                canvas.fill(0)
+            cv2.resize(pixels,(sw,sh),dst=view,interpolation=cv2.INTER_LINEAR)
             while not self.events.empty():
                 x,y,t,right = self.events.get()
                 x,y = xy(x,y)
-                if 0<=x<w and 0<=y<h:
+                if left<=x<left+sw and top<=y<top+sh:
                     hits.append((x,y,t,right))
                     self.clicks += 1
             hits = [hit for hit in hits if clock()-hit[2]<.55]
             user.GetCursorPos(ctypes.byref(p))
-            overlay(im,xy(p.x,p.y),hits,self.pointer,self.pulse)
-            frame = av.VideoFrame.from_image(im)
-            frame.pts,frame.time_base = tick,Fraction(1,30)
+            pos = xy(p.x,p.y)
+            if not (left<=pos[0]<left+sw and top<=pos[1]<top+sh): pos=(-100,-100)
+            overlay(canvas,pos,hits,self.pointer,self.pulse)
+            frame = av.VideoFrame.from_ndarray(canvas,format="bgra")
+            frame.pts,frame.time_base = tick,Fraction(1,fps)
             for packet in v.encode(frame):
                 out.mux(packet)
             sound(self.elapsed-.12)
-            if last//6 != tick//6:
-                self.preview = im.resize((320,round(h*320/w)))
+            self.frames += 1
+            if self.show_preview and last//(fps//5) != tick//(fps//5):
+                self.preview = Image.fromarray(cv2.cvtColor(cv2.resize(canvas,(320,180)),cv2.COLOR_BGRA2RGB))
             last = tick
         sound(self.elapsed,True)
         for stream in ([v,audio] if streams else [v]):
