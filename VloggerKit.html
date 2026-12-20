@@ -1,0 +1,1361 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>VloggerKit Studio 4.3.3</title>
+<style>
+*{box-sizing:border-box}body{background:#101217;color:#eff1fa;font:15px/1.5 system-ui;margin:4vh auto;width:min(94%,1090px);color-scheme:dark}
+header,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:20px}strong{font-size:24px;letter-spacing:-1px}b,a{color:#71e5c1}small{letter-spacing:2px;font-weight:bold;color:#aeb8cf}
+main{display:grid;grid-template-columns:1fr 260px;gap:20px}article,aside{background:#1c2029;border-radius:18px;padding:18px}
+section{position:relative;background:radial-gradient(ellipse at top,#293747,#10151e);border-radius:10px;overflow:hidden}canvas{display:block;width:100%}
+#hint{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#bdc7dc}h2{margin:0;color:white}
+aside{display:grid;gap:14px}select,button{border:none;border-radius:9px;padding:12px;font:inherit;font-weight:600;background:#303747}select{width:100%;margin-top:5px}button{cursor:pointer}button:disabled{opacity:.43;cursor:default}#connect{background:#71e5c1;color:#102421}#rec{background:#ff746d;color:#230c0d}input{accent-color:#71e5c1}footer{margin-top:16px}p{color:#b4bfd3}#status{margin-bottom:0}time{margin-left:auto;font:18px monospace} @media(max-width:780px){main{grid-template-columns:1fr}}
+article,aside,.panel{min-width:0}.panels{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}.panel{padding:22px;background:#1c2029;border-radius:18px}.panel>label, .panel .row, input[type=file]{display:block;margin:14px 0}.panel .row{display:flex}input[type=range],meter{width:100%;margin:6px 0}output,#level,summary{color:#71e5c1}output{float:right}summary{cursor:pointer;margin:12px 0}li{margin:10px 0;color:#cdd5e7}input{max-width:100%}#live{background:#e3d7ff;color:#231a37}#files{overflow-wrap:anywhere} @media(max-width:780px){.panels{grid-template-columns:1fr}}
+.presets{margin:0 0 18px}.presets .row{margin:12px 0}.presets p{margin:0;font-size:14px}#recommended{color:#71e5c1}#camControls label{display:block;margin-bottom:10px}.panels:has(#musicPanel[hidden]){grid-template-columns:1fr}textarea,input:not([type=checkbox]):not([type=range]){background:#10151e;border:1px solid #404958;border-radius:8px;padding:10px;color:#eff1fa;font:inherit}textarea,.panels input:not([type=checkbox]){display:block;width:100%}.panel{margin-bottom:18px}#metrics,#health{font:13px monospace;color:#86e0cb;overflow-wrap:anywhere}#writeLog{color:#ffce83}#out{touch-action:none}#hint{pointer-events:none}small{color:#81ddc3}button:hover:enabled{filter:brightness(1.2)}nav{position:sticky;top:0;z-index:3;background:#101217f5;border-bottom:1px solid #354050;padding:12px 0;margin-bottom:16px}nav a{text-decoration:none;font-size:14px;font-weight:600}nav a:hover{text-decoration:underline}nav span{margin-left:auto;font:14px monospace}#state{color:#ffc197}section,main{scroll-margin-top:76px}input,select{min-width:0}#status{overflow-wrap:anywhere}#rec{min-width:110px}#files a{padding:6px 0}#files{margin-bottom:16px}button:focus-visible,a:focus-visible{outline:2px solid #71e5c1}#out{aspect-ratio:16/9}
+.field{display:block;margin:16px 0}#identity,#musicDesk{margin-top:18px}
+#musicDesk .importBox{border:1px dashed #5c7985;background:#141922;border-radius:14px;padding:18px;margin-top:16px}
+#musicDesk .row,#identity .row{margin:14px 0}#musicDesk button,#identity button{font-size:14px}
+#generateLoop,#deskMixer{background:#71e5c1;color:#103731}#iconSample{border-radius:12px}#musicDesk textarea{resize:vertical}
+#musicDesk .panels>div,#identity .panels>div{min-width:0}#rights{color:#aadccc;overflow-wrap:anywhere}
+#musicPanel{scroll-margin-top:100px}nav{gap:14px}nav button{padding:8px;font-size:13px}
+@media(max-width:770px){nav{position:static}}[hidden]{display:none!important}
+#mixDrop{border:1px dashed #669487;padding:15px;border-radius:12px;margin:16px 0;background:#141923}#mixFile{display:block;margin:12px 0;width:100%}#mixDrop p{margin:8px 0}#nowMusic{color:#82eccc;font-size:17px;letter-spacing:normal}#mixDrop button,#nowMusic,#musicIndicator{max-width:100%;overflow-wrap:anywhere}#musicIndicator{display:block;color:#71e5c1;margin-top:8px}#openMix{color:#79ead2}#musicPanel[hidden]{display:none!important}#backgrounds{scroll-margin-top:85px;border-top:1px solid #384150;margin-top:16px;padding-top:17px;font-size:14px}
+#backgrounds p{margin:10px 0;overflow-wrap:anywhere}#bgMsg{color:#87e5cf}
+#tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:15px 0}
+#tiles button{border:2px solid transparent;padding:3px 3px 7px;font-size:13px;overflow:hidden}
+#tiles button span{display:block;aspect-ratio:16/9;border-radius:6px;margin-bottom:5px;background-image:url(backdrops.png);background-size:306% 306%}
+#tiles button[aria-pressed=true]{border-color:#71e5c1;background:#1e4943;color:#aaffec}
+#backgrounds #bgColor{height:44px;width:92px;padding:3px;vertical-align:middle;margin-left:12px;cursor:pointer}
+#roomWarning,#roomWarning strong{color:#ffcf8e;font:inherit}
+#backgrounds button{font-size:13px}#backgrounds #retryCut{background:#ffcf8e;color:#2c1b0c}
+#camControls a{font-size:13px}aside{align-content:start}
+@media(max-width:490px){#tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#review{margin:16px 0;padding:16px;border:1px solid #416258;scroll-margin-top:90px}#review .row{gap:8px}#review small{margin-right:auto}#review button{font-size:14px;padding:10px}#review label{flex:1;min-width:130px}#review label:first-child{flex:2}#review select{margin-bottom:12px}#watch{display:block;width:100%;max-height:45vh;background:#08090e;border-radius:10px;margin:0 0 12px}#watch.sound{height:60px}#watchTake{background:#71e5c1;color:#102421}#editTake{background:#dfd6ff;color:#231a37}#reviewMsg{overflow-wrap:anywhere}
+</style>
+<header><strong><b>◉</b> VloggerKit Studio</strong><small>4.3.3 &nbsp; / &nbsp; Record. Edit. Go live.</small></header>
+<nav class=row><a href="#studio">Preview</a><a href="#identity">Channel logo</a><a href="#musicDesk">Music Desk</a><a href="#compose">Composition</a><a href="#cursor">Pointer</a><a href="#direct">YouTube</a><a href="#dependencies">Dependencies</a><button id=report>Report a problem</button><span id=state>Ready</span></nav>
+<section class="panel presets">
+<small>QUICK SETUP</small>
+<div class=row><button id=recommended>Recommended · screen + voice + computer audio + clicks</button><button id=tutorial>Tutorial + clicks + computer audio</button><button id=vlog>Camera vlog</button><button id=quiet>Silent screen</button></div>
+<div class=row><label><input type=checkbox id=capture checked> Screen</label><label><input type=checkbox id=system> Request computer audio (also enable audio in the share dialog)</label><label><input type=checkbox id=music> Background music</label><button id=openMix>Open Music Mixer</button></div>
+<p>For app sound and clicks, choose Entire Screen and enable audio in the sharing dialog. Play sound and test a click before recording. System audio can include other apps.</p>
+<small>SAVE ON RECORD</small>
+<div class=row><label><input type=checkbox id=combined checked> Combined video</label><label><input type=checkbox id=clean> Clean screen</label><label><input type=checkbox id=voiceFile> Voice only</label><label><input type=checkbox id=camFile> Camera + available mic</label></div>
+<p>For voice only, turn off Screen and Combined, then select Voice only. For a full-frame vlog, turn off Screen and enable Camera. Combined includes enabled audio and effects. Clean screen includes only shared computer audio. For live only, skip Record. End preview to change capture sources or files.</p>
+</section>
+<section class="panel presets">
+<small>STUDIO CONTROLS</small>
+<div class=row>
+<label><input type=checkbox id=disk checked> Save directly to disk</label>
+<label><input type=checkbox id=reduce> Mic noise suppression</label>
+<label><input type=checkbox id=count> 3s countdown</label>
+<label><input type=checkbox id=hot> Global shortcuts</label>
+<label><input type=checkbox id=hints> Show Ctrl shortcuts</label>
+<label><input type=checkbox id=retry> Retry lost mic / camera once</label>
+</div>
+<div class=row><label><input type=checkbox id=raw> Raw camera (original background)</label><label><input type=checkbox id=stems> Separate music and click audio</label><label><input type=checkbox id=notes> Chapter and click notes</label></div>
+<p>Ctrl + Alt + R records or stops, P pauses, M marks a chapter, B toggles Break. Shortcut labels show only Ctrl + C, V, X, Z, Y and S. Enable on a trusted desktop only. These shortcuts can conflict with other apps.</p>
+<div class=row><button id=openReview>Recordings</button><button id=folder>Open takes folder</button><button id=editor>Editor & recovery</button><span id=health></span></div>
+<details id=dependencies style="scroll-margin-top:100px;margin-top:12px">
+<summary>Dependencies &amp; saved locations</summary>
+<p>Screen recording works without FFmpeg. Exports and recovery use the verified tools below.</p>
+<div class=row><button id=scan>Scan again</button><button id=manage>Locate tools or Python…</button></div>
+<pre id=depInfo style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;color:#cfe3e4">Start with Start_VloggerKit.cmd to find installed tools.</pre>
+</details><p id=writeLog role=status></p></section>
+<main id=studio><article><section><canvas id="out" width=1280 height=720></canvas><div id="hint"><h2>Preview your shot</h2>Choose a screen, window or tab.</div></section>
+<div style="padding:10px 14px;background:#182432;color:#b5f4df;border-radius:10px">
+<label>Computer audio <meter id=sharedMeter min="-80" max="0" value="-80"></meter> <span id=sharedInfo>Off</span></label>
+<div id=clickInfo>Click tracking off</div><div id=captureWarning role=status style="color:#ffce83"></div></div>
+<footer><button id=rec disabled>● Record</button><button id=pause disabled>Pause</button><button id=end disabled>End preview</button><time id=clock>00:00</time></footer><section id=review hidden>
+<div class=row><small>RECORDINGS</small><button id=reloadTakes>Refresh</button><button id=closeReview>Close</button></div>
+<p id=reviewMsg role=status></p>
+<div id=takeTools hidden>
+<div class=row><label>Take<select id=takeList></select></label><label>Track<select id=trackList></select></label></div>
+<video id=watch controls playsinline preload=metadata hidden></video>
+<div class=row><button id=watchTake>▶ Play</button><button id=editTake>Edit recording</button><button id=showTake>Open folder</button><a id=downloadTake download>Download</a></div>
+</div>
+</section>
+
+<div id=metrics></div><span id=musicIndicator></span><p id=status role=status>Screen + voice is ready to set up. Enable the camera only if needed.</p><p id=cutNotice role=status hidden style="color:#ffce83"></p><details id=zoom><summary>Inspect camera effect</summary><canvas id=detail width=640 height=360></canvas></details><div id=backgrounds hidden>
+<div class=row><small>WEBCAM BACKGROUNDS</small><button id=retryCut hidden>Retry camera AI</button></div>
+<p id=bgMsg role=status></p>
+<div id=tiles><button id=pick0 aria-pressed=false><span style="background-position:1% 1%"></span>Floral</button><button id=pick1 aria-pressed=false><span style="background-position:50% 1%"></span>Decoration</button><button id=pick2 aria-pressed=false><span style="background-position:99% 1%"></span>Hotel dining</button><button id=pick3 aria-pressed=false><span style="background-position:1% 50%"></span>Rest lounge</button><button id=pick4 aria-pressed=false><span style="background-position:50% 50%"></span>Restroom</button><button id=pick5 aria-pressed=false><span style="background-position:99% 50%"></span>Christmas</button><button id=pick6 aria-pressed=false><span style="background-position:1% 99%"></span>Diwali</button><button id=pick7 aria-pressed=false><span style="background-position:50% 99%"></span>Holi</button><button id=pick8 aria-pressed=false><span style="background-position:99% 99%"></span>Creator studio</button></div>
+<img id=plates src="backdrops.png" hidden alt="">
+<div id=photoField hidden>
+<label class=field>Use your own picture<input id=photoBg type=file accept="image/jpeg,image/png,image/webp"></label>
+<p id=photoNote>Choose a JPG, PNG or WebP up to 12 MB.</p><button id=clearPhoto>Clear picture</button>
+</div>
+<label class=field id=colorField hidden>Choose a solid background <input id=bgColor type=color value="#193044"></label>
+<label class=field id=blurField hidden>Portrait blur <output id=blurVal></output><input id=blurRadius type=range min=4 max=28 value=12></label>
+<div id=engineField hidden>
+<label>Person detection<select id=engine><option>Auto · use installed model</option><option>MediaPipe · webcam portrait</option><option>rembg · existing installation</option></select></label>
+<div class=row><button id=checkPortrait>Check model</button><span id=checkResult role=status>Test without using the camera. First use may download a model.</span></div>
+<p>First time? Run Setup_Optional.cmd and choose 8 if you have no model installed. Restart the studio after setup. Disable Windows background blur for a cleaner outline.</p>
+</div>
+<p id=roomWarning hidden>Check the edges before going live. <strong>Raw camera</strong> still saves the original room. For the new background, use Camera or Combined.</p>
+</div>
+</article>
+<aside><small>01 / CAPTURE</small><label><input type=checkbox id=camera> Camera • top right</label><div id=camControls hidden>
+<label>Camera background<select id=backdrop><option>Off · original / Windows</option><option>Portrait blur</option><option>Solid color</option><option>My picture…</option><option>Floral</option><option>Decoration</option><option>Hotel dining</option><option>Rest lounge</option><option>Restroom</option><option>Christmas</option><option>Diwali</option><option>Holi</option><option>Creator studio</option></select></label>
+<a href="#backgrounds">Browse backgrounds ↓</a>
+<label>Live effect<select id=styleChoice><option>Comic ink</option><option>Ghibli-inspired • painted</option><option>Soft cartoon</option><option>Original</option></select></label>
+<label>Effect strength <output id=powerVal></output><input type=range id=power value=100></label><label>Camera width<select id=size><option value=".25">25%</option><option value=".18">18%</option><option value=".33">33%</option></select></label>
+</div><label>Combined video<select id=res><option value=1280>720p</option><option value=1920>1080p</option></select></label>
+<label><input type=checkbox checked id=mic> Microphone</label>
+<button id=connect>Set up preview</button></aside></main>
+<p>For clean footage, share a different window or tab. For desktop capture, switch to your work after pressing Record. Tick the browser’s audio sharing option if you want computer sound. Use headphones to avoid echo. Wait for Saved before closing. In memory mode, keep takes short and download before leaving.</p>
+<div id=files></div><section class="panel" id="identity">
+<small>CHANNEL LOGO / WATERMARK &nbsp; / &nbsp; BOTTOM RIGHT</small>
+<div class=panels>
+<div><label><input type=checkbox id=iconOn> Show channel logo in Combined and Live</label>
+<label class=field>Choose your logo<input id=iconFile type=file accept="image/png,image/jpeg,image/webp"></label>
+<canvas id=iconSample width=480 height=164 aria-label="Bottom-right placement example"></canvas>
+<div class=row><button id=iconSave>Remember on this PC</button><button id=iconRemove>Remove logo</button></div>
+<p id=iconMsg role=status>Transparent PNG, JPEG or WebP up to 8 MB. Optional and off by default.</p></div>
+<div><label>Shape<select id=iconMode><option>Original proportions</option><option>Circle</option><option>Rounded square</option></select></label>
+<label class=field>Size relative to frame height <output id=iconSizeVal></output><input id=iconSize type=range min=4 max=22 value=10></label>
+<label class=field>Opacity <output id=iconOpacityVal></output><input id=iconOpacity type=range min=10 max=100 value=95></label>
+<label class=field>Edge margin <output id=iconGapVal></output><input id=iconGap type=range min=0 max=10 value=3></label>
+<p>The icon stays fixed when the picture zooms. Remove logo also clears the saved copy in VloggerKit. Clean screen and camera files stay unbranded.</p></div>
+</div></section>
+<section class=panel id=compose>
+<small>COMPOSITION &nbsp; / &nbsp; COMBINED + LIVE</small>
+<p>Clean screen, camera and raw files bypass scene cards and redactions. Break keeps audio on. Pause affects local recording only.</p>
+<div class=panels>
+<label>Scene<select id=scene><option>Program</option><option>Starting soon</option><option>On a break</option><option>Thanks for watching</option></select></label>
+<label>Camera frame<select id=shape><option>Rounded</option><option>Circle</option><option>Rectangle</option></select></label>
+<label>Lower third / announcement<input id=lower maxlength=80 placeholder="Guest name or alert"></label>
+<label>AI camera<select id=ai><option value="">Off</option><option value=anime>Local AnimeGAN ONNX</option></select></label>
+</div><p id=aiMsg>For background replacement, enable Camera in Preview. AnimeGAN needs an optional local model.</p>
+<div class=row><label><input type=checkbox id=follow> Zoom on click</label><label><input type=checkbox id=smooth> Smooth pointer</label><label><input type=checkbox id=autoMark> Chapter on spaced clicks (requires Notes + tracking)</label></div>
+<label>Click zoom <input type=range id=amount min=1 max=2.5 step=.1 value=1.5></label>
+<p>Choose a tool, then drag on the main preview. Masks cover a fixed screen area. Zoom turns off while drawings or masks are present.</p>
+<div class=row><label>Draw<select id=brush><option>Off</option><option>Pen</option><option>Arrow</option><option>Rectangle</option><option>Blur</option><option>Opaque mask</option></select></label>
+<button id=undo>Undo</button><button id=clear>Clear marks</button><button id=chapter>Mark chapter</button><input id=chapterName placeholder="Next chapter title" maxlength=70></div>
+<details><summary>Presenter notes</summary><p>Keep notes outside the shared tab or monitor. Anything on a captured desktop is visible.</p>
+<textarea id=scriptText rows=5 placeholder="Paste your presenter script here"></textarea><button id=scroll>Scroll / stop</button></details>
+</section>
+<section class=panel id=direct><small>YOUTUBE / EXTERNAL TOOLS</small><p>Manage your channel in official YouTube Studio. Install OBS separately for live broadcasting.</p><a href="https://studio.youtube.com/" target=_blank rel=noopener>YouTube Studio</a> · <a href="https://obsproject.com/download" target=_blank rel=noopener>Download OBS Studio</a></section>
+
+<section class=panel id=cursor>
+<small>POINTER STUDIO &nbsp; / &nbsp; WINDOWS</small>
+<p>Use Start_VloggerKit.cmd and share an entire screen. Choose the matching monitor below. Effects apply to Combined and Live only.</p>
+<label><input type=checkbox id=track> Enable mouse tracking during preview</label>
+<label>Display<select id=monitor></select></label>
+<div class=panels>
+<label>Pointer<select id=pointer><option>Mint orbit</option><option>Focus dot</option><option>Spotlight</option><option>Native only</option></select></label>
+<label>Click animation<select id=pulse><option>Ripple</option><option>Starburst</option><option>Off</option></select></label>
+<label>Click sound<select id=sound><option>Soft tap</option><option>Glass ping</option><option>Keyboard tick</option><option>Silent</option></select></label>
+<label>Volume <output id=volumeVal></output><input type=range id=volume value=25></label></div>
+<p id=tracking role=status></p>
+<canvas id=demo width=620 height=112 style="border-radius:12px;cursor:crosshair"></canvas>
+<p>Click the pad to audition before recording. Use headphones. The original Windows pointer may remain visible.</p></section>
+<section class=panel id=musicDesk>
+<small>MUSIC DESK &nbsp; / &nbsp; FIND OR MAKE A BACKING TRACK</small>
+<div class=panels>
+<div>
+<label>Where would you like to start?<select id=provider>
+<optgroup label="On this PC"><option>VloggerKit • Local prompt loop</option></optgroup>
+<optgroup label="CC0 • Generators and collections">
+<option>CrunchyBGM • Compose a loop</option>
+<option>WSOS • Browse music</option>
+<option>SFXMint • Background loops</option>
+<option>SFXMint • Sound effects</option>
+<option>Sonvela • CC0 directory</option>
+<option>EvonX • Game music generator</option>
+</optgroup>
+<optgroup id=limited label="AI prompts • Free video use, other limits" disabled hidden>
+<option>Soundza • AI music</option>
+<option>TinyMusic • AI music</option>
+</optgroup></select></label>
+<label class=field><input id=ccOnly type=checkbox checked> Show only local and CC0 options</label>
+<p id=rights></p>
+<div class=row><a id=visit target=_blank rel="noopener noreferrer">Visit provider ↗</a><a id=terms target=_blank rel="noopener noreferrer">Check licence ↗</a></div>
+<p id=nextStep></p>
+</div>
+<div>
+<label>What is your video about?<input type=text id=topic maxlength=170 placeholder="A beginner’s guide to screen recording"></label>
+<label class=field>Style<select id=vibe><option>Calm tutorial</option><option>Upbeat travel vlog</option><option>Emotional story</option><option>Tech review</option><option>Gaming stream</option><option>Quiet study</option></select></label>
+<label class=field>Editable music prompt<textarea id=brief rows=4 maxlength=800></textarea></label>
+<div class=row><button id=composePrompt>Build prompt</button><button id=copyPrompt>Copy prompt</button><button id=generateLoop>Generate local loop</button></div>
+<p id=promptStatus role=status>Only paste public details into external sites. No prompt or recording is sent automatically.</p>
+</div></div>
+<div class=row><button id=deskMixer>Import audio in Music Mixer ↓</button></div></section>
+<div class=panels><section class=panel id=musicPanel hidden>
+<small>02 &nbsp; / &nbsp; MUSIC MIXER</small>
+<p>Choose a track you have permission to use. Music plays in Combined and Live. Enable separate audio tracks for a music-only file.</p>
+<div id=mixDrop>
+<label><b>My audio file</b> • WAV, MP3 or other browser audio<input type=file id=mixFile accept=".wav,.mp3,.m4a,.flac,.ogg,.webm,.aac,audio/*"></label>
+<p>Choose or drop a file here to apply it directly.</p>
+<strong id=nowMusic aria-live=polite>No track selected</strong>
+<div class=row><button id=listenMix disabled>Listen</button><button id=clearMix disabled>Remove BGM</button></div>
+<button id=useCustom hidden></button>
+<button id=downloads>Choose from Downloads</button> <a id=wavOffer hidden>Download WAV</a>
+<p>Remove BGM clears music from this session and leaves your source files untouched.</p>
+<details><summary>Keep a source and licence note</summary>
+<p>This note records your selection. It is not a licence certificate. Confirm the specific track and keep a copy of its terms.</p>
+<label>Artist, track link and licence details<textarea id=credit rows=2 maxlength=1200></textarea></label>
+<button id=saveNote disabled>Save track note</button></details>
+
+</div>
+<details><summary>Built-in instrumentals</summary>
+<label>Preset<select id=tune><option>Window light</option><option>Evening desk</option><option>Early train</option></select></label><button id=loop>Apply preset</button></details>
+<p><a href="#musicDesk">Find or generate tracks in Music Desk ↑</a></p>
+<label><input type=checkbox id=withRec checked> Start music with Record</label>
+<label><input type=checkbox id=loopOnce> Play once instead of looping</label>
+<div class=row><button disabled id=play>Play music</button><label><input type=checkbox id=auto checked> Auto volume</label></div>
+<label>Quiet room / manual <output id=hiVal></output><input type=range id=hi value=45></label>
+<label>During speech or shared sound <output id=loVal></output><input type=range id=lo value=10></label>
+<label>Sound threshold <output id=gateVal></output><input type=range id=gate min=-65 max=-15 value=-38></label>
+<label>Music signal after volume adjustment <output id=musicDb>Idle</output><meter id=musicMeter min=-80 max=0 value=-80></meter></label>
+<label>Mic and shared audio<meter id=meter min=-80 max=0 value=-80></meter></label><div id=level>Waiting for audio</div>
+<p id=musicMsg>Choose a file and use Listen before recording. Music in the mix is muted locally by default.</p></section>
+<section class=panel><small>03 &nbsp; / &nbsp; YOUTUBE LIVE VIA OBS</small>
+<p>Open a clean video window and send the combined sound to your headphones for OBS to capture.</p>
+<button disabled id=live>Open live output ↗</button>
+<p id=liveMsg>Offline • No stream started</p>
+<ol><li>Use headphones. Share a different tab with tab audio, or a window without system audio. Avoid capturing the live output itself.</li>
+<li>Open live output. Keep it visible. In OBS, add Window Capture for “VloggerKit Studio Live”. Fit the video and crop any browser borders with Alt + drag.</li>
+<li>Enable capture of that browser’s audio in OBS. Disable duplicate desktop and microphone sources. Silence other tabs. Check OBS meters.</li>
+<li>In OBS Settings → Stream, connect YouTube. Test unlisted before going public. Start and stop streaming in OBS. Record here separately if needed.</li></ol>
+<a href="https://obsproject.com/" target=_blank rel=noopener>Get OBS</a> &nbsp; · &nbsp; <a href="https://studio.youtube.com/" target=_blank rel=noopener>YouTube Studio ↗</a>
+</section>
+</div><script>
+const $=id=>document.getElementById(id), out=$('out'), g=out.getContext('2d'), tile=document.createElement('canvas'),ctx=tile.getContext('2d',{willReadFrequently:true});
+tile.width=640;tile.height=360;
+let makeRecorders,streams=[],audio,timer,screenVideo,cam,recorders=[],start,active=false;
+let blankSource;const local=location.protocol==='http:'&&location.hostname==='127.0.0.1';
+let saves=0,waiting=0,session='',pending=[],marks=[],pauseAt=0,pausedMs=0,arming=0,finishing=false,frameCount=0,drawings=[],drawing=null;
+let keyFeed,hotLabel='',hotUntil=0,clicked=null,smoothed=null,scale=1,scrolling,socialText='',aiFrame=null,processing=false,epoch=0;
+let musicStem,clickStem,clickBus,air=null;
+const tell=t=>$('writeLog').textContent=t;
+const clockMs=()=>Math.max(0,(pauseAt||Date.now())-start-pausedMs);
+async function api(path,body='',signal){
+ const res=await fetch(path,{signal:signal||AbortSignal.timeout(/^(check-)?(anime|matte|portrait|rembg)(-anime)?$/.test(path)?180000:20000),method:'POST',headers:{'X-Studio':'4'},body});
+ if(!res.ok)throw Error('Local service unavailable');
+ if(res.headers.get('content-type').startsWith('image/'))return createImageBitmap(await res.blob());
+ const j=await res.json();if(j.error)throw Error(j.error);return j
+}
+async function health(){
+ if(!local)return;
+ try{let info=await api('health');
+ const meta=info.dependencies||{}, tools=meta.tools||{}, busy=meta.checking;
+ const labels=['ffmpeg','ffprobe'].map(k=>(k==='ffmpeg'?'FFmpeg':'FFprobe')+' '+(busy?'checking…':tools[k]?.version||'not located'));
+ $('health').textContent=(info.free/1073741824).toFixed(1)+' GB free • '+(displayTrack?frameCount+' preview fps':'Preview idle')+' • '+labels.join(' • ')+' • '+info.folder;
+ const report=[busy?'Checking existing tools…':'Last check (UTC)  '+(meta.checked||'Pending')];
+ for(const [k,v] of Object.entries(tools))report.push(k+'   '+(v?v.version+'   '+v.path:meta.issues?.[k]||'Optional • not located'));
+ report.push('Python  '+(meta.python_version||'')+'   '+(meta.python||''));
+ for(const [g,rows] of Object.entries(meta.packages||{}))report.push(g+'   '+Object.entries(rows).map(([k,v])=>v?v.name+' '+v.version:k+' (optional, absent)').join(', '));
+ report.push(meta.warning||'Saved inventory   '+(meta.settings||''));
+ $('depInfo').textContent=report.join('\n');
+ if(info.free<536870912&&$('disk').checked){tell('Low space. Free disk space before the next take.');if(active)$('rec').click()}
+ }catch{$('health').textContent='Local helper disconnected'}
+}
+let prior=performance.now(),frames=0,late=0,lastFrame=0;
+setInterval(()=>{let t=performance.now();frameCount=Math.round(frames*1000/(t-prior));prior=t;frames=0;
+$('state').textContent=(air?'YOUTUBE OUTPUT • ':'')+(active?(pauseAt?'Paused ':'REC ')+$('clock').textContent:finishing?'Saving…':displayTrack?'Preview':'Ready');
+$('metrics').textContent=displayTrack?frameCount+' fps · '+late+' delayed frames · '+(Number($('meter').value).toFixed(0))+' dB · '+(waiting/1048576).toFixed(1)+' MB queued':'';
+},1000);
+setInterval(health,5000);
+$('scan').disabled=$('manage').disabled=!local;
+$('scan').onclick=async()=>{try{$('depInfo').textContent='Checking…';await api('rescan');setTimeout(health,350)}catch(e){tell(e.message)}};
+$('manage').onclick=()=>api('manager').catch(e=>tell(e.message));
+$('report').onclick=()=>{if(local)api('support').catch(e=>tell(e.message));else location.href='mailto:appwebguide@gmail.com?subject=VloggerKit%20Studio%204.3.3%20issue'};
+function noteFailure(kind){if(local)api('browser-error',kind).catch(()=>{})}
+if(local){window.addEventListener('error',()=>noteFailure('script'));window.addEventListener('unhandledrejection',()=>noteFailure('promise'))}
+health();
+for(let id of ['disk','editor','folder','hot','hints','ai'])$(id).disabled=!local;
+$('disk').checked=local;
+$('editor').onclick=()=>api('edit').catch(e=>tell(e.message));
+$('folder').onclick=()=>api('open').catch(e=>tell(e.message));
+function hotkeys(){
+ keyFeed?.close();keyFeed=null;
+ if(!displayTrack||!($('hot').checked||$('hints').checked))return;
+ keyFeed=new EventSource($('hints').checked?'hints':'keys');
+ keyFeed.onmessage=e=>{for(let k of JSON.parse(e.data)){
+ if(k.length>1){hotLabel=k;hotUntil=performance.now()+1200}
+ else if($('hot').checked){
+ if(k==='B')$('scene').selectedIndex=$('scene').selectedIndex===2?0:2;
+ else $({R:'rec',P:'pause',M:'chapter'}[k]).click()
+ }}}
+}
+$('hot').onchange=$('hints').onchange=hotkeys;
+function mark(title,pt){
+ if(!active||pauseAt)return;
+ marks.push({ms:clockMs(),title,...pt});
+ $('chapter').textContent='Marked '+marks.filter(m=>m.title).length;
+}
+$('chapter').onclick=()=>{if(!active||!$('notes').checked)return tell('Enable chapter notes before recording.');mark($('chapterName').value||'Section '+(marks.filter(m=>m.title).length+1));$('chapterName').value=''};
+function mouseClick(p){
+ clicked={...p,t:performance.now()};
+ if($('notes').checked&&active){
+ let last=marks.filter(q=>q.title).at(-1);
+ mark($('autoMark').checked&&clockMs()-(last?.ms||0)>30000?'Step '+marks.filter(q=>q.title).length:'',{u:p.u,v:p.v})
+ }}
+function getXY(e){
+ const r=out.getBoundingClientRect();
+ return [(e.clientX-r.left)*out.width/r.width,(e.clientY-r.top)*out.height/r.height]
+}
+out.onpointerdown=e=>{const tool=$('brush').selectedIndex;if(!tool||!displayTrack)return;
+ out.setPointerCapture(e.pointerId);drawing={tool,pts:[getXY(e)]};drawings.push(drawing)};
+out.onpointermove=e=>{if(drawing)drawing.pts.push(getXY(e))};
+out.onpointercancel=out.onpointerup=()=>drawing=null;
+$('undo').onclick=()=>drawings.pop();$('clear').onclick=()=>drawings=[];
+$('scroll').onclick=()=>{if(scrolling){clearInterval(scrolling);scrolling=null}else scrolling=setInterval(()=>$('scriptText').scrollTop+=1,55)};
+let badge=null,badgeGen=0;
+function badgePrefs(){
+ return {size:+$('iconSize').value,gap:+$('iconGap').value,opacity:+$('iconOpacity').value,shape:$('iconMode').selectedIndex}
+}
+function badgeBox(w,h,im,settings){
+ const edge=h*settings.gap/100,side=h*settings.size/100;
+ const k=side/Math.max(im.width,im.height);
+ const width=settings.shape?side:im.width*k,height=settings.shape?side:im.height*k;
+ return {x:w-edge-width,y:h-edge-height,width,height}
+}
+function drawBadge(c,w,h,show){
+ if(!show||!badge)return 0;
+ const p=badgePrefs(),{x,y,width,height}=badgeBox(w,h,badge,p);
+ c.save();c.globalAlpha=p.opacity/100;
+ if(p.shape){
+ const side=Math.min(badge.width,badge.height);
+ c.beginPath();
+ if(p.shape===1)c.arc(x+width/2,y+height/2,width/2,0,Math.PI*2);
+ else c.roundRect(x,y,width,height,width*.19);
+ c.clip();
+ c.drawImage(badge,(badge.width-side)/2,(badge.height-side)/2,side,side,x,y,width,height)
+ }else c.drawImage(badge,x,y,width,height);
+ c.restore();return w-x+16
+}
+function iconPreview(){
+ const c=$('iconSample').getContext('2d');
+ c.fillStyle='#0f1622';c.fillRect(0,0,480,164);
+ c.fillStyle='#94afc6';c.font='14px system-ui';c.fillText('Lower-right detail',14,26);
+ c.save();c.translate(0,-316);drawBadge(c,480,480,true);c.restore();
+ for(const k of ['iconSize','iconOpacity','iconGap'])$(k+'Val').textContent=$(k).value+'%';
+ $('iconSave').disabled=!local||!badge
+}
+for(const name of ['iconSize','iconOpacity','iconGap','iconMode'])$(name).oninput=iconPreview;
+function showIconMsg(s){$('iconMsg').textContent=s}
+async function pickIcon(file,settings){
+ const token=++badgeGen;
+ try{
+ if(!file||file.size>8*1024**2||!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error('Select a PNG, JPEG or WebP up to 8 MB.');
+ const bm=await createImageBitmap(file);
+ if(token!==badgeGen){bm.close();return}
+ const k=Math.min(1,512/Math.max(bm.width,bm.height)),img=document.createElement('canvas');
+ img.width=Math.max(1,Math.round(bm.width*k));img.height=Math.max(1,Math.round(bm.height*k));
+ img.getContext('2d').drawImage(bm,0,0,img.width,img.height);bm.close();
+ badge=img;
+ if(settings){
+ $('iconMode').selectedIndex=settings.shape;$('iconSize').value=settings.size;
+ $('iconGap').value=settings.gap;$('iconOpacity').value=settings.opacity
+ }else $('iconOn').checked=true;
+ iconPreview();showIconMsg(settings?'Saved icon ready. Tick Show channel logo to display it.':'Icon loaded. Choose Remember to keep it for future sessions.')
+ }catch(e){if(token===badgeGen)showIconMsg(e.message)}
+}
+$('iconFile').onchange=()=>{const file=$('iconFile').files[0];if(file)pickIcon(file)};
+$('iconOn').onchange=()=>{if(!badge)showIconMsg('Choose an image to display in the bottom-right corner.')};
+$('iconSave').onclick=async()=>{
+ if(!badge||!local)return;
+ try{await api('badge-save',JSON.stringify({...badgePrefs(),image:badge.toDataURL('image/png')}));showIconMsg('Icon and appearance saved locally. Visibility is opt-in each session.')}
+ catch(e){showIconMsg(e.message)}
+};
+$('iconRemove').onclick=async()=>{
+ ++badgeGen;badge=null;$('iconOn').checked=false;$('iconFile').value='';iconPreview();
+ try{if(local)await api('badge-clear');showIconMsg('Icon removed.')}
+ catch{showIconMsg('Removed from preview. Could not delete the saved copy.')}
+};
+async function restoreIcon(){
+ const before=badgeGen;
+ try{const p=await api('badge-get');if(!p.image||badgeGen!==before)return;
+ const data=Uint8Array.from(atob(p.image.split(',')[1]),x=>x.charCodeAt(0));
+ await pickIcon(new Blob([data],{type:'image/png'}),p)
+ }catch{showIconMsg('Saved icon unavailable. Pick the image again.')}
+}
+iconPreview();if(local)restoreIcon();
+
+function annotations(w,h){
+ g.save();g.lineWidth=5;g.lineCap='round';g.strokeStyle='#ffbf35';g.fillStyle='#12151a';
+ for(const {tool,pts} of drawings){
+ const [x,y]=pts[0],[b,d]=pts.at(-1),u=Math.min(x,b),v=Math.min(y,d),a=Math.abs(x-b),c=Math.abs(y-d);
+ if(tool===5)g.fillRect(u,v,a,c);
+ if(tool===4&&a>0&&c>0){g.save();g.beginPath();g.rect(u,v,a,c);g.clip();g.filter='blur(18px)';g.drawImage(out,0,0);g.restore()}
+ if(tool===3)g.strokeRect(u,v,a,c);
+ if(tool<3){g.beginPath();g.moveTo(x,y);
+ if(tool===1)for(const xy of pts)g.lineTo(...xy);
+ else{g.lineTo(b,d);let t=Math.atan2(d-y,b-x);for(let f of [-.55,.55]){g.moveTo(b,d);g.lineTo(b-25*Math.cos(t+f),d-25*Math.sin(t+f))}}
+ g.stroke()}
+ }
+ const scene=$('scene');
+ if(scene.selectedIndex){g.fillStyle='#101720';g.fillRect(0,0,w,h);g.fillStyle='#71e5c1';g.textAlign='center';g.font='bold '+w/20+'px system-ui';g.fillText(scene.value,w/2,h/2)}
+ g.textAlign='left';g.font='bold '+w/50+'px system-ui';
+ const hasIcon=badge&&$('iconOn').checked;
+ const reserved=hasIcon?w-badgeBox(w,h,badge,badgePrefs()).x+16:0;
+ const room=w-reserved;
+ function tag(s,y){if(!s)return;g.fillStyle='#08141ce6';g.fillRect(22,y-33,Math.min(room-44,g.measureText(s).width+32),50);g.fillStyle='#eefff8';g.fillText(s,36,y,room-80)}
+ tag($('lower').value,h-44);
+ if(performance.now()<hotUntil)tag(hotLabel,h-164);
+ drawBadge(g,w,h,hasIcon);
+ g.restore()
+}
+function focus(w,h,sw,sh){
+ const on=clicked&&$('follow').checked&&!drawings.length&&performance.now()-clicked.t<1800;
+ scale+=((on?+$('amount').value:1)-scale)*.16;
+ if(!clicked||drawings.length||scale<1.003)return;
+ let a=(w-sw)/2+clicked.u*sw,b=(h-sh)/2+clicked.v*sh;
+ g.translate(a,b);g.scale(scale,scale);g.translate(-a,-b)
+}
+// Keep all unprocessed inputs off the recorded camera canvas.
+const plate=$('plates'), names=['Floral','Decoration','Hotel dining','Rest lounge','Restroom','Christmas','Diwali','Holi','Creator studio'];
+function cameraSurface(){
+ const c=document.createElement('canvas');c.width=640;c.height=360;return c
+}
+const inputFrame=cameraSurface(), inputCtx=inputFrame.getContext('2d');
+const matched=cameraSurface(), matchedCtx=matched.getContext('2d');
+const person=cameraSurface(), personCtx=person.getContext('2d');
+let retryAt=0,miss=false,bgPhoto=null,photoToken=0,modelError='',lastCut=0,oldMode='',waitingForCut=false;
+const bgNumber=()=>$('backdrop').selectedIndex;
+const backend=()=>['matte','portrait','rembg'][$('engine').selectedIndex]||'matte';
+const cameraMode=()=>bgNumber()?backend()+($('ai').value==='anime'?'-anime':''):$('ai').value;
+const bgMsg=t=>{const note=$('cutNotice');note.hidden=!cam||!cameraMode()||!!aiFrame&&!(bgNumber()===3&&!bgPhoto);if(!note.hidden&&note.textContent!==t)note.textContent=t;if($('bgMsg').textContent!==t)$('bgMsg').textContent=t};
+let cutController,cutTimer,cutFailures=0;
+function clearAI(){
+ clearTimeout(cutTimer);cutController?.abort();cutController=null;processing=false;cutFailures=0;
+ retryAt=0;miss=false;++epoch;aiFrame?.close();aiFrame=null;modelError='';waitingForCut=false;lastCut=0;
+ for(const c of [personCtx,matchedCtx,inputCtx])c.clearRect(0,0,640,360);
+ $('retryCut').hidden=true
+}
+function refreshBackground(){
+ const n=bgNumber(),mode=cameraMode();
+ if(oldMode!==mode){clearAI();oldMode=mode}
+ for(const [i,name] of names.entries()){
+  const b=$('pick'+i);
+  b.setAttribute('aria-pressed',String(n===4+i))
+ }
+ $('colorField').hidden=n!==2;$('photoField').hidden=n!==3;$('blurField').hidden=n!==1;
+ $('engineField').hidden=!n;$('blurVal').textContent=$('blurRadius').value+' px';
+ $('roomWarning').hidden=!n;
+ if(!local&&mode)bgMsg('Open Start_VloggerKit.cmd for local camera AI.');
+ else if(!mode)bgMsg('Original camera input. Windows Studio Effects can stay on.');
+ else if(n===3&&!bgPhoto)bgMsg('Select a picture below. The camera stays hidden until it is ready.');
+ else if(modelError)bgMsg(modelError);
+ else if(!cam)bgMsg(n?'Set up preview to start local segmentation. First use may download a model.':'Set up preview to start AnimeGAN.');
+ else if(!aiFrame)bgMsg('Starting local camera AI…');
+}
+$('backdrop').onchange=$('ai').onchange=refreshBackground;
+$('engine').onchange=()=>{$('checkResult').textContent='Test without using the camera. First use may download a model.';refreshBackground()};
+$('checkPortrait').disabled=!local;
+$('checkPortrait').onclick=async()=>{
+ const engine=backend();
+ $('checkPortrait').disabled=true;
+ $('checkResult').textContent='Loading model and testing a blank frame…';
+ try{
+  const result=await api('check-'+engine);
+  if(backend()!==engine)return;
+  $('checkResult').textContent=result.name+' ready • '+result.time+' ms per test frame';
+  if(modelError){clearAI();refreshBackground()}
+ }catch(e){if(backend()===engine)$('checkResult').textContent=e.message}
+ finally{$('checkPortrait').disabled=!local}
+};
+$('blurRadius').oninput=refreshBackground;
+for(const [i,name] of names.entries()){
+ $('pick'+i).onclick=()=>{$('backdrop').selectedIndex=4+i;refreshBackground()}
+}
+$('retryCut').onclick=()=>{clearAI();refreshBackground()};
+$('photoBg').onchange=async()=>{
+ const f=$('photoBg').files?.[0];if(!f)return;
+ const gen=++photoToken;
+ try{
+  if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>12*1024*1024)throw Error('Choose a JPG, PNG or WebP up to 12 MB.');
+  const pic=await createImageBitmap(f);
+  if(gen!==photoToken){pic.close();return}
+  const canvas=cameraSurface(),p=canvas.getContext('2d');
+  p.fillStyle='#193044';p.fillRect(0,0,640,360);
+  coverCamera(p,pic,0,0,pic.width,pic.height);pic.close();
+  bgPhoto=canvas;$('photoNote').textContent=f.name+' • ready for this session';refreshBackground()
+ }catch(e){if(gen===photoToken){$('photoNote').textContent='Image unavailable. '+e.message;$('photoBg').value=''}}
+};
+$('clearPhoto').onclick=()=>{++photoToken;bgPhoto=null;$('photoBg').value='';$('photoNote').textContent='Choose a JPG, PNG or WebP up to 12 MB.';refreshBackground()};
+function coverCamera(c,img,x,y,w,h){
+ const factor=Math.min(w/640,h/360),sw=640*factor,sh=360*factor;
+ c.drawImage(img,x+(w-sw)/2,y+(h-sh)/2,sw,sh,0,0,640,360)
+}
+function backgroundLayer(n){
+ ctx.fillStyle=n===2?$('bgColor').value:'#101621';ctx.fillRect(0,0,640,360);
+ if(n===1&&aiFrame){
+  const r=Number($('blurRadius').value),pad=r*2;
+  ctx.save();ctx.filter='blur('+r+'px)';ctx.drawImage(matched,-pad,-pad,640+2*pad,360+2*pad);ctx.restore()
+ }else if(n===3){
+  if(!bgPhoto)return false;
+  ctx.drawImage(bgPhoto,0,0)
+ }else if(n>=4){
+  if(!plate.complete){bgMsg('Loading scene…');return false}
+  if(!plate.naturalWidth){bgMsg('Scene image missing. Extract the whole ZIP, including backdrops.png.');return false}
+  const i=n-4,w=plate.naturalWidth/3,h=plate.naturalHeight/3;
+  coverCamera(ctx,plate,i%3*w+4,Math.floor(i/3)*h+4,w-8,h-8)
+ }
+ return true
+}
+function requestCut(mode,drawCamera){
+ const gen=epoch,acquired=performance.now();
+ const controller=cutController=new AbortController();
+ processing=true;drawCamera(inputCtx);
+ inputFrame.toBlob(async blob=>{
+  try{
+   if(gen!==epoch)return;
+   if(!blob)throw Error('Cannot read the camera image.');
+   cutTimer=setTimeout(()=>controller.abort(),cutFailures||aiFrame?12000:60000);
+   const next=await api(mode,blob,controller.signal);
+   if(gen!==epoch){next.close();return}
+   if(performance.now()-acquired>2500){next.close();throw Error('Slow model • retrying. Try MediaPipe in Person detection.')}
+   if(next.width!==640||next.height!==360){next.close();throw Error('Invalid camera output.')}
+   matchedCtx.drawImage(inputFrame,0,0);
+   personCtx.clearRect(0,0,640,360);
+   personCtx.drawImage(next,0,0);
+   miss=false;cutFailures=0;retryAt=0;modelError='';$('retryCut').hidden=true;
+   aiFrame?.close();aiFrame=next;lastCut=performance.now();waitingForCut=false;
+  }catch(e){
+   if(gen===epoch){
+    miss=/^(No person|No background|Slow model)/.test(e.message);
+    retryAt=performance.now()+(miss?250:Math.min(10000,750*2**Math.min(4,cutFailures++)));
+    if(aiFrame&&performance.now()-lastCut<750)return;
+    aiFrame?.close();aiFrame=null;modelError='Camera hidden • '+e.message+' • Retrying automatically.';
+    $('retryCut').hidden=false;bgMsg(modelError)
+   }
+  }finally{if(gen===epoch){clearTimeout(cutTimer);cutController=null;processing=false}}
+ },'image/jpeg',.89)
+}
+function safeScene(n){
+ if(n>=2&&backgroundLayer(n))return;
+ ctx.fillStyle='#36526c';ctx.fillRect(0,0,640,360);
+ ctx.fillStyle='#e3f1ff';ctx.font='22px sans-serif';ctx.textAlign='center';
+ ctx.fillText('Camera warming up',320,186)
+}
+function cameraAI(drawCamera){
+ const n=bgNumber(),mode=cameraMode();
+ if(!mode){drawCamera(ctx);return}
+ if(aiFrame&&performance.now()-lastCut>2000){aiFrame.close();aiFrame=null;waitingForCut=true}
+ if(performance.now()>=retryAt)modelError='';
+ if(!aiFrame||n===3&&!bgPhoto)safeScene(n);
+ if(n===3&&!bgPhoto){bgMsg('Choose your background picture first.');return}
+ if(aiFrame&&!backgroundLayer(n)){safeScene(0);return}
+ if(!local||modelError){bgMsg(modelError||'Launch Start_VloggerKit.cmd to use backgrounds.');return}
+ if(!processing&&performance.now()>=retryAt)requestCut(mode,drawCamera);
+ if(miss&&!aiFrame){bgMsg('Looking for a person • face the camera in good light. Retrying…');return}
+ if(aiFrame){
+  ctx.drawImage(person,0,0);
+  bgMsg((n>=4?names[n-4]:['AnimeGAN','Portrait blur','Solid color','My picture'][n])+' • Foreground detected. Check your outline in preview.')
+ }else bgMsg(waitingForCut?'Waiting for new camera image…':'Starting local camera AI… First use may download a model.')
+}
+const takes=new Map(), watch=$('watch'), order=['Combined','Screen','Camera','Raw','Voice','Music','Clicks'];
+let chosen=null,reviewGeneration=0;
+function stopReview(){
+ watch.pause();watch.removeAttribute('src');watch.load();watch.hidden=true;
+ $('watchTake').textContent='▶ Play'
+}
+function selectRecording(){
+ stopReview();
+ chosen=takes.get($('takeList').value)?.get($('trackList').value);
+ if(!chosen)return;
+ const {id,label,url,disk}=chosen;
+ $('downloadTake').href=url;$('downloadTake').download=id+'-'+label+'.webm';
+ $('showTake').hidden=!disk;
+ $('editTake').hidden=!local;
+ $('editTake').textContent=disk?'Edit recording':'Save & edit';
+ $('reviewMsg').textContent=(disk?'Saved on this PC':'Memory only • download before leaving')+' · '+label+'.webm'+
+  (label==='Raw'?' • Original camera, including your room':'')+(!local?' • To edit, download and open in Editor.cmd.':'');
+}
+function selectTake(){
+ const files=takes.get($('takeList').value),tracks=$('trackList');
+ tracks.replaceChildren();
+ for(const label of order)if(files.has(label))tracks.add(new Option(label,label));
+ selectRecording()
+}
+function showRecordings(preferred){
+ ++reviewGeneration;
+ const list=$('takeList');
+ list.replaceChildren();
+ for(const id of [...takes.keys()].sort().reverse()){
+  const time=new Date(Number(id.slice(0,13))).toLocaleString();
+  list.add(new Option(time+' · '+id.slice(-4),id))
+ }
+ $('review').hidden=false;$('takeTools').hidden=!takes.size;
+ if(!takes.size){stopReview();chosen=null;$('reviewMsg').textContent='No completed recordings yet. Use Editor & recovery for interrupted saves.';return}
+ if(takes.has(preferred))list.value=preferred;
+ selectTake()
+}
+async function refreshTakes(){
+ const gen=++reviewGeneration;
+ $('review').hidden=false;
+ if(local){
+  try{
+   const data=await api('recent');if(gen!==reviewGeneration)return;
+   for(const [id,items] of takes)if([...items.values()].every(t=>t.disk))takes.delete(id);
+   for(const {id,tracks} of data.takes){
+    const files=takes.get(id)||new Map();
+    for(const label of tracks)files.set(label,{id,label,disk:true,url:'play/'+id+'/'+label});
+    takes.set(id,files)
+   }
+  }catch(e){if(gen===reviewGeneration)$('reviewMsg').textContent=e.message;return}
+ }
+ showRecordings(chosen?.id)
+}
+$('takeList').onchange=selectTake;$('trackList').onchange=selectRecording;
+$('openReview').onclick=()=>{refreshTakes();$('review').scrollIntoView({block:'center'})};
+$('reloadTakes').onclick=refreshTakes;$('reloadTakes').hidden=!local;
+$('closeReview').onclick=()=>{++reviewGeneration;stopReview();$('review').hidden=true};
+watch.onpause=()=>{$('watchTake').textContent='▶ Play'};
+watch.onplay=()=>{
+ if(active||air||popup){watch.pause();return}
+ $('watchTake').textContent='Pause playback'
+};
+watch.onerror=()=>{if(!watch.hidden)$('reviewMsg').textContent='Playback unavailable. Try Download or Open folder.'};
+$('watchTake').onclick=async()=>{
+ if(!chosen)return;
+ if(!watch.paused)return watch.pause();
+ if(active||air||popup){$('reviewMsg').textContent='Stop recording and live output before playing a take.';return}
+ stopListen();
+ if(player&&!player.paused)pauseMix();
+ if(watch.hidden){watch.src=chosen.url;watch.hidden=false;watch.className=['Voice','Music','Clicks'].includes(chosen.label)?'sound':''}
+ try{await watch.play()}catch(e){if(e.name!=='AbortError')$('reviewMsg').textContent='Could not play this file. Try Download.'}
+};
+$('showTake').onclick=async()=>{
+ try{await api('show-take/'+chosen.id+'/'+chosen.label)}catch(e){$('reviewMsg').textContent=e.message}
+};
+$('editTake').onclick=async()=>{
+ const t=chosen;if(!t||!local)return;
+ watch.pause();$('editTake').disabled=true;
+ try{
+  const key=t.id+'/'+t.label;
+  if(!t.disk){
+   $('reviewMsg').textContent='Saving this track to the recordings folder…';
+   const step=4*1024*1024;
+   for(;t.sent*step<t.blob.size;t.sent++)await api('append/'+key+'/'+t.sent,t.blob.slice(t.sent*step,(t.sent+1)*step));
+   await api('finish/'+key+'/'+t.sent);
+   t.disk=true;t.url='play/'+key;delete t.blob;
+   if(t===chosen)selectRecording()
+  }
+  await api('edit-take/'+key);
+  if(t===chosen)$('reviewMsg').textContent='Opening Cut room with '+t.label+'.webm • Export creates a new file.'
+ }catch(e){if(t===chosen)$('reviewMsg').textContent=e.message}
+ finally{$('editTake').disabled=false}
+};
+function linkBlob(blob,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.textContent='↓ '+name;a.style.display='block';$('files').prepend(a);return a.href
+}
+function sink(rec,label,id){
+ const disk=$('disk').checked,parts=[];
+ let seq=0,chain=Promise.resolve(),broken=false;
+ let done;pending.push(new Promise(r=>done=r));
+ function fail(e){
+ broken=true;tell('Save interrupted • '+e.message+' • Check partial files in Editor.');if(active)$('rec').click()
+ }
+ rec.ondataavailable=e=>{
+ if(!e.data.size||broken)return;
+ if(!disk){parts.push(e.data);return}
+ const i=seq++;waiting+=e.data.size;
+ chain=chain.then(()=>broken?null:api('append/'+id+'/'+label+'/'+i,e.data)).catch(fail).finally(()=>waiting-=e.data.size);
+ if(waiting>64*1048576&&active){tell('Disk falling behind • Stopping safely');$('rec').click()}
+ };
+ rec.onstop=async()=>{
+ let file=null;try{
+ if(disk){await chain;if(!broken){await api('finish/'+id+'/'+label+'/'+seq);file={id,label,disk,url:'play/'+id+'/'+label}}}
+ else if(parts.length){const blob=new Blob(parts,{type:rec.mimeType});file={id,label,disk,blob,sent:0,url:linkBlob(blob,id+'-'+label+'.webm')}}
+ else throw Error('Empty take')
+ }catch(e){fail(e)}finally{done(broken?false:file)}
+ };
+ rec.onerror=()=>{noteFailure('encoder');fail(Error('Encoder stopped'))}
+}
+async function finalize(){
+ if(finishing||!pending.length)return;
+ finishing=true;$('rec').disabled=true;$('connect').disabled=true;$('pause').disabled=true;
+ const tasks=pending;pending=[];
+ const id=session,disk=$('disk').checked;
+ if($('notes').checked){
+ const blob=new Blob([JSON.stringify(marks)],{type:'application/json'});
+ if(disk)tasks.push(api('append/'+id+'/Notes/0',blob).then(()=>api('finish/'+id+'/Notes/1')).then(()=>true).catch(()=>false));
+ else linkBlob(blob,id+'-Notes.json')
+ }
+ $('status').textContent='Saving recording…';
+ const results=await Promise.all(tasks),ok=results.every(Boolean);
+ const files=new Map(results.filter(t=>t?.label).map(t=>[t.label,t]));
+ if(files.size)takes.set(id,files);
+ try{
+  showRecordings(id);
+  if(!files.size){$('takeTools').hidden=true;chosen=null}
+  if(!ok)$('reviewMsg').textContent='Incomplete take • '+(files.size?'Only completed tracks are listed.':'No new track saved. Older takes may appear below.')+' Check Editor & recovery.';
+  $('status').textContent=ok?'Recording ready • Play or edit below Record.':'Recording incomplete • Check recovery.'
+ }catch(e){noteFailure('preview');$('status').textContent='Review unavailable • Check Open takes folder or downloads.'}
+ tell(ok?(disk?'Saved • '+id+' • Play or edit under Record':'Download your files before leaving'):'Incomplete take • Inspect files and run recovery');
+ finishing=false;$('rec').disabled=!displayTrack||!makeRecorders;$('connect').disabled=!!displayTrack
+}
+$('pause').onclick=()=>{
+ if(!active)return;
+ if(pauseAt){if(resumeMusic){resumeMusic=false;playMix()}pausedMs+=Date.now()-pauseAt;pauseAt=0;for(const r of recorders)r.resume()}
+ else{if(managed&&!air&&!popup&&player&&!player.paused){resumeMusic=true;pauseMix()}pauseAt=Date.now();for(const r of recorders)r.pause()}
+ $('pause').textContent=pauseAt?'Resume':'Pause'
+};
+function stopTake(){stopWithRecord();
+ active=false;for(const r of recorders)if(r.state!=='inactive')r.stop();
+ recorders=[];$('rec').textContent='● Record';$('end').disabled=false;$('status').textContent='Stopped • Preview remains active';finalize()
+}
+async function record(){
+ if(active)return stopTake();
+ if(finishing||!makeRecorders)return;
+ if(arming){clearInterval(arming);arming=0;$('rec').textContent='● Record';return}
+ if($('count').checked){
+ let t=3;$('rec').textContent='Cancel '+t;
+ arming=setInterval(()=>{if(--t)$('rec').textContent='Cancel '+t;else{clearInterval(arming);arming=0;begin()}},1000)
+ }else begin()
+}
+function cameraPending(live=false){
+ if(!cam||!cameraMode()||(!$('combined').checked&&!$('camFile').checked&&!live))return false;
+ if(aiFrame&&performance.now()-lastCut<2000&&(bgNumber()!==3||bgPhoto)&&(bgNumber()<4||plate.naturalWidth))return false;
+ $('status').textContent='Camera background is not ready. Check person detection below the preview before starting.';return true
+}
+function begin(){stopListen();stopReview();
+ const warnings=[audioIssue(),pointerIssue()].filter(Boolean);
+ if(warnings.length&&!window.confirm(warnings.join('\n')+'\n\nRecord anyway? Cancel to fix the preview.')){
+  $('rec').textContent='● Record';$('status').textContent='Recording cancelled. Check preview warnings.';return
+ }
+ if(audio?.state==='suspended')audio.resume();
+ if(cameraPending()){$('rec').textContent='● Record';return}
+ if($('music').checked&&instrumental&&$('withRec').checked&&(preparing||mixError)){
+  $('rec').textContent='● Record';tell(preparing?'Preparing music. Press Record again when ready.':'Check the Music Mixer or disable Background music.');return
+ }
+ try{
+ session=Date.now()+'-'+crypto.randomUUID().slice(0,8);
+ marks=[{ms:0,title:'Introduction'}];pausedMs=pauseAt=0;tell('');$('chapter').textContent='Mark chapter';
+ makeRecorders();start=Date.now();for(const r of recorders)r.start(1000);
+ active=true;startWithRecord();$('pause').disabled=false;$('pause').textContent='Pause';$('rec').textContent='■ Stop';$('end').disabled=true;
+ $('status').textContent='Recording '+recorders.length+' tracks • '+($('disk').checked?'Disk':'Memory')
+ }catch(e){pending=[];closeAll(e.message)}
+}
+const displays=/*MONITORS*/[];
+let feed,displayTrack,point,previous=null,bursts=[],testAudio,previewId;
+for(const [i,[x,y,w,h]] of displays.entries())$('monitor').add(new Option((i?'Display '+(i+1):'Primary')+' · '+w+' × '+h+'  ('+x+', '+y+')',i));
+$('track').disabled=!displays.length;
+function cameraUI(){
+$('backgrounds').hidden=$('camControls').hidden=$('zoom').hidden=!$('camera').checked
+}
+$('camera').onchange=cameraUI;cameraUI();
+let sharedTrack=null,sharedNode=null,sharedPeak=-80,heard=false,clickCount=0,linked=false;
+function audioIssue(){
+ if(!$('system').checked||!$('capture').checked)return '';
+ if(!sharedTrack||sharedTrack.readyState==='ended'||sharedTrack.muted||sharedTrack.enabled===false)
+  return 'Computer audio unavailable. End preview and share again with audio enabled.';
+ if(!$('combined').checked&&!$('clean').checked)return 'Select Combined or Clean screen to save computer audio.';
+ if(!heard)return 'No computer sound detected yet. Play audio in the shared source.';
+ return ''
+}
+function pointerIssue(){
+ if(!$('track').checked)return '';
+ if(!displays.length)return 'Open Start_VloggerKit.cmd for mouse tracking.';
+ if(!$('capture').checked||displayTrack?.getSettings().displaySurface!=='monitor')return 'Clicks require Entire Screen sharing.';
+ if(!$('combined').checked)return 'Select Combined video to save click animations.';
+ if(!linked)return 'Waiting for the Windows mouse connection.';
+ if($('pulse').selectedIndex!==2&&!clickCount)return 'Test a click on the selected display. Check the monitor selection.';
+ return ''
+}
+function updateCapture(){
+ const level=Math.round(sharedPeak);
+ $('sharedMeter').value=level;
+ $('sharedInfo').textContent=!displayTrack||!$('system').checked?'Off':!sharedTrack?'No track':level+' dB'+(heard?' • Signal detected':' • Waiting for sound');
+ $('clickInfo').textContent=!displayTrack||!$('track').checked?'Click tracking off':
+  (linked?'Connected':'Disconnected')+' • '+clickCount+' clicks • '+(['Ripple','Starburst','Animation off'][$('pulse').selectedIndex])+' • Combined video';
+ $('captureWarning').textContent=displayTrack?[audioIssue(),pointerIssue()].filter(Boolean).join(' '):''
+}
+function syncFeed(){
+ linked=false;clickCount=0;updateCapture();
+feed?.close();feed=null;point=null;previous=null;bursts=[];
+let note=$('tracking');
+if(!displays.length){note.textContent='Standalone mode • Start the Windows helper to capture clicks.';return}
+if(!$('capture').checked||!$('track').checked||!displayTrack){note.textContent='Mouse tracking idle';return}
+if(displayTrack.getSettings().displaySurface!=='monitor'){note.textContent='Tracking unavailable • End preview and share an entire screen.';return}
+const [left,top,width,height]=displays[+$('monitor').value];
+feed=new EventSource('mouse');
+const current=feed;
+feed.onopen=()=>{if(current!==feed)return;linked=true;updateCapture();note.textContent='Tracking on • Check alignment in preview'};
+feed.onerror=()=>{if(current!==feed)return;linked=false;updateCapture();point=null;previous=null;note.textContent='Mouse connection interrupted'};
+feed.onmessage=e=>{if(current!==feed)return;linked=true;
+const [x,y,b]=JSON.parse(e.data),u=(x-left)/width,v=(y-top)/height;
+point=u>=0&&u<1&&v>=0&&v<1?{u,v}:null;
+if(point&&previous!==null&&(b&~previous)){
+bursts.push({...point,t:performance.now(),right:!!(b&2)});
+clickCount++;mouseClick(point);updateCapture();
+// Paint on the input event even when background timers are throttled.
+if(active&&screenVideo)frame();
+tap(audio,clickBus)
+}
+previous=b
+}
+}
+$('monitor').onchange=syncFeed;$('track').onchange=()=>{$('pulse').selectedIndex=$('track').checked?0:2;syncFeed();demo()};
+function tap(ac,target){
+const kind=$('sound').selectedIndex,vol=+$('volume').value/100;
+if(kind===3||!vol)return;
+const oscillator=ac.createOscillator(),env=ac.createGain(),t=ac.currentTime,d=[.053,.16,.026][kind];
+oscillator.type=['sine','sine','triangle'][kind];
+oscillator.frequency.setValueAtTime([820,1160,1650][kind],t);
+oscillator.frequency.exponentialRampToValueAtTime([190,1120,430][kind],t+d);
+env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(vol*.43,t+.002);env.gain.exponentialRampToValueAtTime(.0001,t+d);
+oscillator.connect(env);env.connect(target);oscillator.start(t);oscillator.stop(t+d+.01)
+}
+function overlay(c,x,y,w,h,p,hits,scale){
+const now=performance.now(),style=$('pointer').selectedIndex;
+c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+function circle(cx,cy,r,fill,line,lw){
+c.beginPath();c.arc(cx,cy,r*scale,0,Math.PI*2);c.fillStyle=fill;c.fill();c.lineWidth=lw*scale;c.strokeStyle=line;c.stroke()
+}
+if(p&&style!==3){
+const a=x+p.u*w,b=y+p.v*h;
+if(style===2){
+let gradient=c.createRadialGradient(a,b,38*scale,a,b,98*scale);
+gradient.addColorStop(0,'#0000');gradient.addColorStop(1,'#05091b80');c.fillStyle=gradient;c.fillRect(x,y,w,h)
+}else if(style===0){
+circle(a,b,17,'#17c89f36','#08383199',4);circle(a,b,17,'transparent','#62ffd6',2);
+circle(a+12*scale,b-12*scale,4,'#fff','#116257',1.5)
+}else circle(a,b,6,'#13b795','#fff',2)
+}
+for(const q of hits){
+const f=(now-q.t)/520;if(f<0||f>1)continue;
+c.globalAlpha=1-f;const a=x+q.u*w,b=y+q.v*h,r=10+36*(1-(1-f)**2),color=q.right?'#ffae51':'#25edbf';
+c.shadowColor='#071329';c.shadowBlur=3;
+if($('pulse').selectedIndex===0)circle(a,b,r,'transparent',color,3);
+if($('pulse').selectedIndex===1){
+c.strokeStyle=color;c.lineWidth=3*scale;c.beginPath();
+for(let i=0;i<8;i++){let dx=Math.cos(i*Math.PI/4)*scale,dy=Math.sin(i*Math.PI/4)*scale;c.moveTo(a+dx*r,b+dy*r);c.lineTo(a+dx*(r+10),b+dy*(r+10))}c.stroke()
+}}
+c.restore()
+}
+const pad=$('demo'),dc=pad.getContext('2d');let sample={u:.5,v:.5},flashes=[];
+function demo(){
+dc.fillStyle='#10151f';dc.fillRect(0,0,620,112);
+dc.fillStyle='#98adc8';dc.font='bold 16px system-ui';dc.fillText('TEST CLICK',24,62);
+flashes=flashes.filter(q=>performance.now()-q.t<520);overlay(dc,0,0,620,112,sample,flashes,1.2);
+cancelAnimationFrame(previewId);if(flashes.length)previewId=requestAnimationFrame(demo)
+}
+pad.onpointermove=e=>{sample={u:e.offsetX/pad.clientWidth,v:e.offsetY/pad.clientHeight};demo()};
+pad.onpointerdown=e=>{pad.onpointermove(e);flashes.push({...sample,t:performance.now(),right:e.button===2});demo();
+if(!active&&!popup){testAudio??=new AudioContext();testAudio.resume();tap(testAudio,testAudio.destination)}};
+pad.oncontextmenu=e=>e.preventDefault();$('pointer').onchange=()=>{
+ if($('pointer').selectedIndex!==3&&!$('track').checked){
+  if(displays.length){$('track').checked=true;syncFeed()}
+  else $('tracking').textContent='Run Start_VloggerKit.cmd with the Windows helper to record a custom pointer.'
+ }
+ updateCapture();demo()
+};
+$('pulse').onchange=()=>{
+ if($('pulse').selectedIndex!==2&&!$('track').checked){
+  if(!displays.length){$('tracking').textContent='Use Start_VloggerKit.cmd to enable click animations.';return}
+  $('track').checked=true;syncFeed()
+ }
+ updateCapture();demo()
+};
+$('volume').oninput=()=>$('volumeVal').textContent=$('volume').value+'%';$('volume').oninput();demo();
+
+async function video(s){let v=document.createElement('video');v.muted=true;v.srcObject=s;await v.play();return v}
+const mini=document.createElement('canvas');mini.width=320;mini.height=180;
+const m=mini.getContext('2d',{willReadFrequently:true}),lum=new Float32Array(320*180);
+function paint(a,w,h,mode,power){
+const warm=mode===1,soft=mode===2,step=warm?38:soft?32:50;
+for(let j=0,i=0;j<w*h;j++,i+=4)lum[j]=a[i]*.299+a[i+1]*.587+a[i+2]*.114;
+for(let y=1;y<h-1;y++)for(let j=y*w+1;j<(y+1)*w-1;j++){
+const i=j*4,l=lum[j],u=j-w,d=j+w;
+const dx=lum[u+1]+2*lum[j+1]+lum[d+1]-lum[u-1]-2*lum[j-1]-lum[d-1];
+const dy=lum[d-1]+2*lum[d]+lum[d+1]-lum[u-1]-2*lum[u]-lum[u+1];
+const ink=Math.min(1,Math.max(0,(Math.abs(dx)+Math.abs(dy)-45)/115))*(warm?.54:soft?.36:.96);
+const tone=l+(Math.round(l/step)*step-l)*(soft?.52:.82);
+for(let c=0;c<3;c++){
+let v=tone+(a[i+c]-l)*(warm?1.32:1.24);
+if(warm)v=v*.86+(c===0?32:c===1?26:24-l*.04);
+const line=warm?(c===0?51:c===1?49:64):16;
+a[i+c]+=power*(v*(1-ink)+line*ink-a[i+c])
+}}
+}
+function effect(){
+const mode=$('styleChoice').selectedIndex,p=+$('power').value/100;
+if(mode!==3&&p){
+m.filter='blur(1px)';m.drawImage(tile,0,0,320,180);
+let im=m.getImageData(0,0,320,180);paint(im.data,320,180,mode,1);m.putImageData(im,0,0);
+ctx.globalAlpha=p;ctx.drawImage(mini,0,0,640,360);ctx.globalAlpha=1}
+if($('zoom').open)$('detail').getContext('2d').drawImage(tile,0,0);
+
+}
+let popup,master,bgm,player,meters=[],musicUrl,hold=0,duckTimer,allowLive=false;
+const msg=s=>$('musicMsg').textContent=s;
+function updateRanges(e){
+if(+$('lo').value>+$('hi').value){
+if(e?.target===$('lo'))$('hi').value=$('lo').value;else $('lo').value=$('hi').value}
+for(const k of ['hi','lo','gate','power'])$(k+'Val').textContent=$(k).value+(k==='gate'?' dB':'%')
+}
+for(const k of ['hi','lo','gate','power'])$(k).oninput=updateRanges;updateRanges();
+function gainTarget(db,now){
+if(db>=+$('gate').value)hold=now+850;
+return +$($('auto').checked&&now<hold?'lo':'hi').value/100
+}
+function duck(){
+let db=-80;
+for(const [node,data] of meters){
+node.getFloatTimeDomainData(data);let sum=0;
+for(const x of data)sum+=x*x;
+const rms=10*Math.log10(sum/data.length+1e-10);
+if(node===sharedNode){sharedPeak=Math.max(-80,rms);if(rms>-65)heard=true}
+db=Math.max(db,rms)}
+if(displayTrack)updateCapture();
+const target=gainTarget(db,performance.now());
+bgm.gain.setTargetAtTime(target,audio.currentTime,target<bgm.gain.value?.035:.32);
+if(musicAnalyser){
+ musicAnalyser.getFloatTimeDomainData(musicSamples);
+ let power=0;for(const value of musicSamples)power+=value*value;
+ const level=Math.max(-80,10*Math.log10(power/musicSamples.length+1e-10));
+ $('musicMeter').value=level;
+ $('musicDb').textContent=player.paused?'Idle':Math.round(level)+' dB'
+}
+$('meter').value=db;$('level').textContent='Input '+Math.round(db)+' dB  ·  Music '+(player.paused?'paused':Math.round(bgm.gain.value*100)+'%')
+}
+let musicAnalyser,musicSamples;
+let instrumental=null,customTrack=null,prepared=null,preparing=false;
+let loadId=0,managed=false,resumeMusic=false,mixError='';
+const wavHeader=(view,i)=>String.fromCharCode(...new Uint8Array(view.buffer,i,4));
+async function playableTrack(file){
+ if(!/\.wav$/i.test(file.name)&&!/^audio\/(x-)?wav(e)?$/i.test(file.type))return file;
+ // Normalize nonstandard browser MIME types and common high-depth WAV exports.
+ const header=new DataView(await file.slice(0,65536).arrayBuffer());
+ if(header.byteLength<12||wavHeader(header,8)!=='WAVE')throw Error('Invalid WAV header. Export the original as 16-bit PCM WAV.');
+ const wav=file.slice(0,file.size,'audio/wav');
+ if(wavHeader(header,0)!=='RIFF')return wav;
+ let fmt,channels,hz,stride,bits,offset,length;
+ for(let i=12;i+8<=header.byteLength;){
+  const k=wavHeader(header,i),n=header.getUint32(i+4,true);i+=8;
+  if(k==='fmt '&&n>=16&&i+16<=header.byteLength){
+   fmt=header.getUint16(i,true);channels=header.getUint16(i+2,true);hz=header.getUint32(i+4,true);
+   stride=header.getUint16(i+12,true);bits=header.getUint16(i+14,true);
+   if(fmt===65534&&n>=40&&i+40<=header.byteLength)fmt=header.getUint16(i+24,true)
+  }
+  if(k==='data'){offset=i;length=Math.min(n,file.size-i);break}
+  i+=n+(n%2)
+ }
+ if(!offset||!fmt)return wav;
+ if(!length)throw Error('WAV contains no audio.');
+ if(!([1,2].includes(channels)&&hz>0&&hz<=384000&&stride===channels*(bits/8)&&
+      ((fmt===1&&[24,32].includes(bits))||(fmt===3&&bits===32))))return wav;
+ const samples=Math.floor(length/stride)*channels,total=samples*2;
+ if(!samples||total>0xffffffff-36)throw Error('Export a shorter 16-bit PCM WAV.');
+ const head=new DataView(new ArrayBuffer(44));
+ function text(pos,s){for(let i=0;i<s.length;i++)head.setUint8(pos+i,s.charCodeAt(i))}
+ text(0,'RIFF');head.setUint32(4,36+total,true);text(8,'WAVEfmt ');head.setUint32(16,16,true);
+ head.setUint16(20,1,true);head.setUint16(22,channels,true);head.setUint32(24,hz,true);
+ head.setUint32(28,hz*channels*2,true);head.setUint16(32,channels*2,true);head.setUint16(34,16,true);
+ text(36,'data');head.setUint32(40,total,true);
+ const parts=[head],width=bits/8;
+ for(let start=0;start<samples;start+=131072){
+  const n=Math.min(131072,samples-start),pos=offset+start*width;
+  const src=new DataView(await file.slice(pos,pos+n*width).arrayBuffer()),dst=new DataView(new ArrayBuffer(n*2));
+  for(let i=0;i<n;i++){
+   const v=fmt===3?Math.min(32767,Math.max(-32768,Math.round(src.getFloat32(i*width,true)*32768))):src.getInt16(i*width+width-2,true);
+   dst.setInt16(i*2,v,true)
+  }
+  parts.push(dst)
+ }
+ return new Blob(parts,{type:'audio/wav'})
+}
+function syncMusicUI(){
+ const file=instrumental;
+ $('nowMusic').textContent=file?file.name:'No track selected';
+ $('listenMix').disabled=!file||preparing||!!mixError;
+ $('play').disabled=!player||!file||preparing||!!mixError;
+ $('clearMix').disabled=!file;
+ $('useCustom').disabled=!customTrack||file===customTrack;
+ $('useCustom').textContent=customTrack?'Use '+customTrack.name:'Use previous audio file';
+ $('useCustom').hidden=!customTrack||file===customTrack;
+ $('musicIndicator').textContent=$('music').checked&&file?('BGM • '+file.name+(mixError?' • Error':preparing?' • Preparing':player&&!player.paused?' • Playing':$('withRec').checked?' • Starts with Record':' • Manual')):'';
+}
+function mixProblem(message){
+ mixError=message;msg(message);syncMusicUI();noteFailure('mixer');
+ if(active)tell('Music error • '+message)
+}
+function loadSong(){
+ const id=loadId,who=player;
+ if(who){who.onerror=null;who.pause();who.removeAttribute?.('src');who.load?.()}
+ if(musicUrl)URL.revokeObjectURL(musicUrl);
+ musicUrl=null;$('play').textContent='Play music';
+ syncMusicUI();
+ if(!prepared||!instrumental){msg(mixError||(preparing?'Preparing audio…':'Choose your own audio or a preset.'));return}
+ if(who){
+  const url=musicUrl=URL.createObjectURL(prepared);
+  who.onerror=()=>{if(id===loadId&&who===player&&who.src===url)mixProblem('Cannot decode this track. Try an uncompressed 16-bit PCM WAV or an MP3.')};
+  who.src=url;
+ }
+ msg((who?'Ready. ':'Set up preview next. ')+($('withRec').checked?'Music starts with Record.':'Press Play music after preview setup.'))
+}
+async function applyTrack(file,isPreset=false){
+ if(!file)return;
+ if(!file.size||!(/^audio\//i.test(file.type)||/\.(wav|mp3|m4a|flac|ogg|webm|aac)$/i.test(file.name))){
+  msg('Choose a nonempty audio file. The previous track is unchanged.');return
+ }
+ stopListen();managed=resumeMusic=false;const id=++loadId;
+ mixError='';instrumental=file;preparing=true;prepared=null;
+ if(!isPreset){customTrack=file;if(selectedTrack?.file!==file)customInfo={source:sources[0],generated:false}}
+ $('saveNote').disabled=selectedTrack?.file!==file;
+ $('wavOffer').hidden=!downloadUrl||selectedTrack?.file!==file;
+ $('music').checked=true;$('music').onchange();loadSong();
+ try{
+  const track=await playableTrack(file);
+  if(id!==loadId)return;
+  prepared=track;preparing=false;loadSong();
+ }catch(e){if(id===loadId){preparing=false;mixProblem(e.message||'Could not read audio.')}}
+}
+function openMixer(){
+ $('music').checked=true;$('music').onchange();$('musicPanel').scrollIntoView({behavior:'smooth',block:'center'})
+}
+$('deskMixer').onclick=$('openMix').onclick=openMixer;
+$('mixFile').onchange=()=>{const f=$('mixFile').files[0];$('mixFile').value='';return importSong(f)};
+$('mixDrop').ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='copy'};
+$('mixDrop').ondrop=e=>{e.preventDefault();return importSong(e.dataTransfer.files[0])};
+$('useCustom').onclick=()=>customTrack&&selectTrack(customTrack,customInfo.source,customInfo.generated);
+$('clearMix').onclick=()=>{
+ stopListen();++loadId;managed=resumeMusic=preparing=false;mixError='';
+ customInfo=customTrack=selectedTrack=null;$('credit').value=$('mixFile').value='';$('saveNote').disabled=true;
+ if(downloadUrl)URL.revokeObjectURL(downloadUrl);
+ downloadUrl='';$('promptStatus').textContent='';$('wavOffer').hidden=true;$('wavOffer').href='';$('wavOffer').download='';
+ instrumental=prepared=null;loadSong()
+};
+$('withRec').onchange=()=>{syncMusicUI();if(prepared)msg($('withRec').checked?'Music starts with Record.':'Start music manually after setup.')};
+async function playMix(fromRecord=false){
+ stopListen();
+ const who=player,id=loadId;
+ if(!who||!prepared||!$('music').checked||mixError)return;
+ try{
+  if(fromRecord)who.currentTime=0;
+  const resumed=audio.resume(),playing=who.play();
+  await Promise.all([resumed,playing]);
+  if(who!==player||id!==loadId||who.paused)return;
+  $('play').textContent='Pause music';syncMusicUI();
+  msg((who.loop?'Looping':'Playing once')+' in the mix. Use Listen before recording to hear it locally.')
+ }catch(e){if(who===player&&id===loadId&&e.name!=='AbortError'){
+  managed=false;msg('Playback blocked or unsupported. Press Play music or try PCM WAV.');
+  if(active)tell('Music did not start. Check the Music Mixer.');noteFailure('mixer')
+ }}
+}
+function pauseMix(){
+ player?.pause();$('play').textContent='Play music';syncMusicUI();msg('Music paused.')
+}
+function startWithRecord(){
+ if(!$('music').checked||!$('withRec').checked||!instrumental||!player||!player.paused)return;
+ managed=true;resumeMusic=false;playMix(true)
+}
+function stopWithRecord(){
+ if(managed&&!air&&!popup){pauseMix();if(player)player.currentTime=0}
+ managed=resumeMusic=false
+}
+const sources=[
+ ['VloggerKit local','','','Free to use, share and edit. No credit required by VloggerKit. Uses synthesized notes without imported samples.','Make a loop here. Style, common English mood words, BPM and the text seed shape the music. This is a rule-based composer, not a cloud AI.'],
+ ['CrunchyBGM','https://crunchybgm.com/','https://crunchybgm.com/about','CC0 • The provider releases generated music under CC0. No attribution required.','Choose a style and adjust instruments on the site. Export WAV, then import below. This generator uses controls instead of text prompts.'],
+ ['WSOS','https://wsos.app/music','https://wsos.app/music','CC0 • Free music for videos, livestreams and commercial projects.','Listen on the collection page, download the track you like and import it below.'],
+ ['SFXMint music','https://sfxmint.com/free-music','https://sfxmint.com/license','CC0 • Free library tracks. Separate AI services may have different terms.','Choose a collection. Download Loop WAV for continuous playback or MP3 for smaller files.'],
+ ['SFXMint effects','https://sfxmint.com/','https://sfxmint.com/license','CC0 • Select library sounds explicitly labelled CC0.','Download a WAV or MP3. Select Play once in the mixer for a one-shot cue.'],
+ ['Sonvela library','https://sonvela.site/library','https://sonvela.site/library','CC0 directory • Check the full track at its original source. The paid AI generator is separate.','Browse by mood, listen to previews and follow the full recording link. Check CC0 before downloading.'],
+ ['EvonX','https://evonx.itch.io/game-music-generator','https://evonx.itch.io/game-music-generator','CC0 • Free, short synthesized loops.','Pick a mood, adjust tempo and notes in the grid and download a four-bar WAV. Import it here and keep looping enabled.'],
+ ['Soundza','https://soundza.com/tools/music-generator','https://soundza.com/terms','Free account for WAV downloads. Weekly limits. Commercial video use allowed without credit. Standalone redistribution and AI training are restricted. Not CC0.','Copy your prompt, visit Soundza, paste it and generate music. Sign in to download. Then import the WAV below.'],
+ ['TinyMusic','https://tinymusic.ai/','https://tinymusic.ai/verify-license','Free tier for video projects, including monetized videos. No attribution required. Generation credits apply. Separate music releases have paid terms. Not CC0.','Copy your prompt, visit TinyMusic, choose instrumental generation and paste. Download WAV or MP3 and import below.']
+];
+const styles=[
+ ['calm and clear','soft electric piano, brushed percussion and warm bass',82],
+ ['bright and adventurous','plucked acoustic strings, light drums and a buoyant bassline',110],
+ ['tender and reflective','gentle piano and sustained strings',72],
+ ['modern and focused','muted synth pulses and soft electronic drums',96],
+ ['energetic and playful','retro synths, crisp beats and a short bass motif',122],
+ ['quiet and spacious','soft pads, sparse piano and no drums',68]
+];
+function choice(){return sources[$('provider').selectedIndex]||sources[0]}
+function sourceUI(){
+ $('limited').disabled=$('limited').hidden=$('ccOnly').checked;
+ if($('ccOnly').checked&&$('provider').selectedIndex>=7)$('provider').selectedIndex=0;
+ const [name,url,license,rights,how]=choice();
+ $('rights').textContent=rights;$('nextStep').textContent=how;
+ $('visit').hidden=$('terms').hidden=!url;
+ $('visit').href=url;$('terms').href=license;$('visit').textContent='Visit '+name+' ↗';
+ $('generateLoop').hidden=!!url
+}
+$('provider').onchange=$('ccOnly').onchange=sourceUI;
+function buildPrompt(){
+ const [feel,inst,bpm]=styles[$('vibe').selectedIndex];
+ const topic=String($('topic').value||'').trim()||'a narrated video';
+ $('brief').value='Instrumental background music for '+topic+'. '+feel+' mood, '+bpm+' BPM. Use '+inst+'. Keep the melody sparse, leave space for voice-over and create a seamless loop with no vocals or abrupt transitions.'
+}
+$('composePrompt').onclick=buildPrompt;$('vibe').onchange=buildPrompt;
+$('topic').oninput=buildPrompt;
+$('copyPrompt').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('brief').value);$('promptStatus').textContent='Prompt copied. Paste it on the provider site.'}
+ catch{$('brief').select();$('promptStatus').textContent='Press Ctrl+C to copy the selected text.'}
+};
+sourceUI();buildPrompt();
+function renderLoop(prompt,style){
+ const text=prompt.toLowerCase();
+ const sad=/sad|tender|reflect|melanchol|sorrow|उदास/.test(text);
+ const quiet=/no drums|no percussion|meditat|sleep|quiet study/.test(text);
+ const lively=/bright|energetic|dance|upbeat|fast|party/.test(text);
+ const tempo=Math.max(55,Math.min(155,+(text.match(/\b(\d{2,3})\s*bpm\b/)||[])[1]||(quiet?68:sad?72:lively?116:styles[style][2])));
+ let seed=9871;for(const ch of text)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;
+ const rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
+ const sr=24000,beat=60/tempo,n=Math.round(sr*beat*32),pcm=new Float32Array(n);
+ const chords=sad?[[45,52,60,64],[41,48,57,60],[48,55,60,64],[43,50,59,62]]:[[48,55,64,71],[43,50,59,62],[45,52,60,67],[41,48,57,64]];
+ const root=Math.floor(rand()*5),plucked=/pluck|piano|guitar|retro/.test(text),tau=2*Math.PI;
+ function note(pos,duration,midi,vol,kind){
+ const start=Math.round(pos*beat*sr),length=Math.floor(duration*beat*sr),hz=440*2**((root+midi-69)/12);
+ for(let j=0;j<length;j++){
+ const t=j/sr,f=j/length,a=tau*hz*t;
+ let tone=kind===2?Math.sin(tau*(54*t+1.9*(1-Math.exp(-32*t))))*Math.exp(-18*t):
+ kind===3?(rand()-.5)*Math.exp(-60*t):kind===1?(Math.sin(a)+.18*Math.sin(2*a)+.08*Math.sin(3*a))*Math.exp(-f*(plucked?4:2)):
+ (Math.sin(a)+.25*Math.sin(a*1.004))*(.55+.45*Math.sin(Math.PI*f));
+ const env=Math.min(1,t/(kind===0?.09:.006),(1-f)*7);
+ pcm[(start+j)%n]+=vol*env*tone;
+ }}
+ for(let bar=0;bar<8;bar++){
+ const c=chords[bar%4],d=bar*4;
+ for(const key of c)note(d,4.15,key,.062,0);
+ note(d,2.8,c[0]-12,.125,1);
+ for(let j=0;j<8;j++){
+ if(j===0||rand()<(lively?.52:quiet?.13:.27))note(d+j/2,1.35,c[Math.floor(rand()*4)]+12,.13,1);
+ if(!quiet){if(j%4===0)note(d+j/2,.45,0,.17,2);
+ if(j%2===1)note(d+j/2,.18,0,.058,3)}
+ }}
+ const buf=new ArrayBuffer(44+n*2),dv=new DataView(buf);
+ function str(offset,s){for(let i=0;i<s.length;i++)dv.setUint8(offset+i,s.charCodeAt(i))}
+ str(0,'RIFF');dv.setUint32(4,36+n*2,true);str(8,'WAVEfmt ');dv.setUint32(16,16,true);
+ dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,sr,true);dv.setUint32(28,2*sr,true);
+ dv.setUint16(32,2,true);dv.setUint16(34,16,true);str(36,'data');dv.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++)dv.setInt16(44+i*2,Math.tanh(pcm[i])*32767,true);
+ return new File([buf],'VloggerKit-'+tempo+'bpm-'+seed.toString(36)+'.wav',{type:'audio/wav'})
+}
+let customInfo=null,selectedTrack=null,audition=null,listenUrl='',downloadUrl='';
+function stopListen(){
+ if(audition){audition.onended=null;audition.pause();audition=null}
+ if(listenUrl)URL.revokeObjectURL(listenUrl);
+ listenUrl='';$('listenMix').textContent='Listen'
+}
+function selectTrack(f,provider,generated=false,isPreset=false){
+ if(!f)return;
+ if(!f.size||!(/^(audio)\//i.test(f.type)||/\.(wav|mp3|m4a|flac|ogg|webm|aac)$/i.test(f.name))){
+ msg('Choose a nonempty audio file. The previous selection is unchanged.');return}
+ stopListen();if(downloadUrl)URL.revokeObjectURL(downloadUrl);downloadUrl='';
+ selectedTrack={file:f,source:provider,date:new Date().toISOString()};
+ if(!isPreset)customInfo={source:provider,generated};
+ $('credit').value='';$('saveNote').disabled=false;
+ $('wavOffer').hidden=!generated;
+ if(generated){downloadUrl=URL.createObjectURL(f);$('wavOffer').href=downloadUrl;$('wavOffer').download=f.name}
+ return applyTrack(f,isPreset)
+}
+$('generateLoop').onclick=()=>{
+ if(active||air||popup){$('promptStatus').textContent='Generate before recording or streaming to avoid dropped frames.';return}
+ const prompt=String($('brief').value).trim();
+ if(!prompt){$('promptStatus').textContent='Build or enter a prompt first.';return}
+ openMixer();selectTrack(renderLoop(prompt,$('vibe').selectedIndex),sources[0],true);
+ $('promptStatus').textContent='Local WAV sent to the mixer. Change the prompt to vary the melody.'
+};
+function importSong(f){
+ const selected=choice();
+ return selectTrack(f,selected===sources[0]?['Local import','','','Licence not verified. Add the source and permission details.']:selected)
+}
+$('downloads').onclick=async()=>{
+ if(!window.showOpenFilePicker){$('mixFile').click();return}
+ try{const [handle]=await window.showOpenFilePicker({startIn:'downloads',types:[{description:'Audio files',accept:{'audio/*':['.mp3','.wav','.ogg','.m4a','.webm','.flac']}}]});
+ importSong(await handle.getFile())}catch(e){if(e.name!=='AbortError')$('mixFile').click()}
+};
+async function listenTo(file,button,notice){
+ if(audition){stopListen();return}
+ if(!file)return;
+ if(active||air||popup||player&&!player.paused){notice('Stop recording, live output and mixer playback before listening locally.');return}
+ const ticket=new Audio();audition=ticket;
+ try{
+  const media=file===instrumental&&prepared?prepared:await playableTrack(file);
+  if(ticket!==audition)return;
+  listenUrl=URL.createObjectURL(media);ticket.src=listenUrl;ticket.volume=.5;ticket.onended=stopListen;
+  await ticket.play();if(ticket===audition)button.textContent='Stop listening'
+ }catch{if(ticket===audition){stopListen();notice('Cannot preview this file. Try a 16-bit PCM WAV or MP3.')}}
+}
+$('listenMix').onclick=()=>listenTo(instrumental,$('listenMix'),msg);
+$('saveNote').onclick=()=>{
+ const {file,source,date}=selectedTrack;
+ const note=['VloggerKit Studio • Music source note',date,file.name,'Selected source: '+source[0],source[1],source[2],source[3],$('credit').value,'For reference only. Confirm the licence for the exact recording.'].join('\n');
+ const u=URL.createObjectURL(new Blob([note],{type:'text/plain'})),link=document.createElement('a');
+ link.href=u;link.download=file.name+'-source.txt';link.click();setTimeout(()=>URL.revokeObjectURL(u),15000)
+};
+$('loopOnce').onchange=()=>{if(player)player.loop=!$('loopOnce').checked};
+
+$('loop').onclick=()=>{
+ const hz=22050,n=hz*16,buf=new ArrayBuffer(44+n*2),dv=new DataView(buf);
+ function str(at,s){for(let i=0;i<s.length;i++)dv.setUint8(at+i,s.charCodeAt(i))}
+ str(0,'RIFF');dv.setUint32(4,36+n*2,true);str(8,'WAVEfmt ');dv.setUint32(16,16,true);
+ dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,hz,true);dv.setUint32(28,2*hz,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);str(36,'data');dv.setUint32(40,n*2,true);
+ const chords=[[[48,55,64,71],[45,52,60,67],[41,48,57,64],[43,50,59,62]],[[45,52,60,64],[43,50,59,62],[41,48,57,60],[40,47,55,62]],[[50,57,66,69],[47,54,62,69],[43,50,59,66],[45,52,61,64]]][$('tune').selectedIndex];
+ for(let i=0;i<n;i++){
+ const t=i/hz,a=t%4,b=t%.5,ch=chords[Math.floor(t/4)],sine=(k,x)=>Math.sin(2*Math.PI*440*2**((k-69)/12)*x);
+ let value=ch.reduce((sum,k)=>sum+sine(k,a),0)*.065*Math.sin(Math.PI*a/4);
+ value+=sine(ch[[2,1,3,2,1,3,2,1][Math.floor(a*2)]]+12,b)*.23*Math.sin(Math.PI*b*2)*Math.exp(-5*b);
+ dv.setInt16(44+2*i,value*32767,true)}
+ return selectTrack(new File([buf],$('tune').value+'.wav',{type:'audio/wav'}),sources[0],true,true)
+};
+$('play').onclick=()=>{
+ managed=resumeMusic=false;
+ if(player?.paused)return playMix();
+ pauseMix()
+};
+async function setupAudio(display,webcam,mix){
+audio=new AudioContext();await audio.resume();hold=0;
+const dest=audio.createMediaStreamDestination();master=audio.createDynamicsCompressor();master.threshold.value=-6;master.knee.value=5;master.connect(dest);
+for(const stream of [display,webcam])if(stream.getAudioTracks().length){
+const src=audio.createMediaStreamSource(stream),an=audio.createAnalyser();an.fftSize=2048;
+if(stream===display){sharedTrack=stream.getAudioTracks()[0];sharedNode=an}
+src.connect(an);an.connect(master);meters.push([an,new Float32Array(an.fftSize)])}
+player=new Audio();player.loop=!$('loopOnce').checked;
+player.onended=()=>{managed=resumeMusic=false;syncMusicUI();$('play').textContent='Play music';msg('Finished. Play again or select another file.')};bgm=audio.createGain();bgm.gain.value=+$('hi').value/100;
+audio.createMediaElementSource(player).connect(bgm);musicAnalyser=audio.createAnalyser();musicAnalyser.fftSize=1024;
+musicSamples=new Float32Array(musicAnalyser.fftSize);
+bgm.connect(musicAnalyser);musicAnalyser.connect(master);clickBus=audio.createGain();clickBus.connect(master);
+if($('stems').checked){musicStem=audio.createMediaStreamDestination();clickStem=audio.createMediaStreamDestination();bgm.connect(musicStem);clickBus.connect(clickStem);streams.push(musicStem.stream,clickStem.stream)}loadSong();duckTimer=setInterval(duck,40);
+mix.addTrack(dest.stream.getAudioTracks()[0]);
+allowLive=!display.getAudioTracks().length||display.getVideoTracks()[0].getSettings().displaySurface==='browser';
+$('live').disabled=!allowLive;
+$('liveMsg').textContent=allowLive?'Output ready • Use headphones before opening':'To avoid feedback, restart with tab audio or turn off system audio sharing.'
+}
+function endLive(){
+if(popup){try{master.disconnect(audio.destination);popup.close()}catch{}popup=null}
+$('live').textContent='Open live output ↗';$('liveMsg').textContent='Output closed • Stop any broadcast in OBS.'
+}
+$('live').onclick=()=>{stopListen();
+if(popup)return endLive();
+if(cameraPending(true))return;stopReview();
+popup=window.open('','_blank','popup,width=960,height=540');
+if(!popup){$('liveMsg').textContent='Allow pop-ups for this file and retry.';return}
+const doc=popup.document;doc.title='VloggerKit Studio Live';doc.body.style='margin:0;background:black;overflow:hidden';
+const v=doc.createElement('video');v.muted=true;v.autoplay=true;v.style='width:100vw;height:100vh;object-fit:contain';v.srcObject=streams[2];doc.body.append(v);
+master.connect(audio.destination);audio.resume();$('live').textContent='Close live output';$('liveMsg').textContent='Output open • Verify sound and image in OBS. Broadcasting is controlled by OBS.'
+};
+function cleanup(){
+sharedTrack=sharedNode=null;heard=false;sharedPeak=-80;updateCapture();
+endLive();managed=resumeMusic=false;musicAnalyser=null;$('musicMeter').value=-80;$('musicDb').textContent='Idle';clearInterval(duckTimer);meters=[];if(player){player.onerror=null;player.onended=null;player.pause()}player=null;syncMusicUI();if(musicUrl)URL.revokeObjectURL(musicUrl);musicUrl=null;
+$('live').disabled=$('play').disabled=true;$('meter').value=-80;$('level').textContent='Waiting for audio';$('detail').width=640;msg(instrumental?'Track saved for this session. Set up preview to mix.':'Choose an audio file or preset.')
+}
+function frame(){
+const w=out.width,h=out.height,v=screenVideo||out,k=screenVideo?Math.min(w/v.videoWidth,h/v.videoHeight):1,sw=screenVideo?k*v.videoWidth:w,sh=screenVideo?k*v.videoHeight:h;
+g.fillStyle='#101217';g.fillRect(0,0,w,h);let now=performance.now();if(lastFrame&&now-lastFrame>66)late++;lastFrame=now;frames++;g.save();focus(w,h,sw,sh);if(screenVideo)g.drawImage(v,(w-sw)/2,(h-sh)/2,sw,sh);
+if(popup&&popup.closed)endLive();
+bursts=bursts.filter(q=>performance.now()-q.t<520);
+if(!point||!smoothed||!$('smooth').checked)smoothed=point?{...point}:null;
+else for(let key of ['u','v'])smoothed[key]+=(point[key]-smoothed[key])*.48;
+if(point||bursts.length)overlay(g,(w-sw)/2,(h-sh)/2,sw,sh,smoothed,bursts,w/1280);g.restore();
+if(cam){
+const W=tile.width,H=tile.height,z=Math.max(W/cam.videoWidth,H/cam.videoHeight),cw=z*cam.videoWidth,ch=z*cam.videoHeight;
+if(cam.readyState<2||!cam.videoWidth||!cam.videoHeight||cam.srcObject?.getVideoTracks()[0]?.muted){
+ if(aiFrame||processing)clearAI();safeScene(bgNumber());bgMsg('Waiting for the camera signal…')
+}else cameraAI(c=>c.drawImage(cam,(W-cw)/2,(H-ch)/2,cw,ch));
+effect();
+if(!screenVideo){g.drawImage(tile,0,0,w,h)}else{
+const width=w*Number($('size').value),height=width*9/16,x=w-width-w*.017,y=w*.017;
+g.save();g.beginPath();if($('shape').selectedIndex===1)g.arc(x+width-height/2,y+height/2,height/2,0,Math.PI*2);else g.roundRect(x,y,width,height,$('shape').selectedIndex?0:12);g.strokeStyle='white';g.lineWidth=6;g.stroke();g.clip();g.drawImage(tile,x,y,width,height);g.restore();}}
+annotations(w,h);if(active){let t=Math.floor(clockMs()/1000);$('clock').textContent=[Math.floor(t/60),t%60].map(n=>String(n).padStart(2,'0')).join(':')}
+}
+function closeAll(msg){
+drawing=null;blankSource=null;clearInterval(arming);arming=0;keyFeed?.close();clearAI();clicked=null;drawings=[];smoothed=null;socialText='';
+for(const recorder of recorders)if(recorder.state!=='inactive')recorder.stop();
+recorders=[];finalize();
+lock(false);displayTrack=null;syncFeed();cam=null;refreshBackground();makeRecorders=null;active=false;cleanup();clearInterval(timer);streams.forEach(s=>s.getTracks().forEach(t=>t.stop()));streams=[];audio?.close();audio=null;
+out.width=out.width;$('hint').style.display='grid';$('rec').disabled=$('end').disabled=true;$('rec').textContent='● Record';
+$('camera').disabled=$('connect').disabled=$('mic').disabled=$('res').disabled=false;$('connect').disabled=finishing;$('status').textContent=msg
+}
+$('connect').onclick=async()=>{lock(true);
+$('camera').disabled=$('connect').disabled=$('mic').disabled=$('res').disabled=true;
+try{
+const share=$('capture').checked;
+if(!share&&!$('camera').checked&&!$('mic').checked)throw Error('Select a screen, a microphone or a camera');
+let display;
+if(share){
+ const want=$('system').checked;
+ display=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:want?{suppressLocalAudioPlayback:false,echoCancellation:false,noiseSuppression:false,autoGainControl:false}:false,
+ ...(want?{systemAudio:'include',windowAudio:'system'}:{})})
+}
+else{const blank=blankSource=document.createElement('canvas');blank.width=1280;blank.height=720;display=blank.captureStream(1);blank.getContext('2d').fillRect(0,0,1280,720)}
+streams.push(display);
+const useCam=$('camera').checked,voice=$('mic').checked;
+const constraints={video:useCam?{width:640,height:360,facingMode:'user'}:false,audio:voice?{noiseSuppression:$('reduce').checked}:false};
+const webcam=useCam||voice?await navigator.mediaDevices.getUserMedia(constraints):new MediaStream();streams.push(webcam);
+screenVideo=share?await video(display):null;cam=useCam?await video(webcam):null;
+const screen=display.getVideoTracks()[0];
+if(screen.readyState==='ended')throw Error('Sharing ended');
+screen.onended=()=>closeAll('Screen sharing ended. Restart preview to resume.');
+let reconnecting=false;
+for(const device of webcam.getTracks())device.onended=async()=>{
+if(!displayTrack||reconnecting||screen!==displayTrack)return;
+reconnecting=true;
+if(!$('retry').checked)return closeAll('Camera or mic lost. Take stopped.');
+clearInterval(arming);arming=0;if(active)stopTake();$('rec').disabled=true;makeRecorders=null;
+try{
+const other=await navigator.mediaDevices.getUserMedia(constraints);
+if(screen!==displayTrack){other.getTracks().forEach(t=>t.stop());return}
+streams.push(other);webcam.getTracks().forEach(t=>t.stop());if(useCam){clearAI();cam=await video(other)}
+if(voice){const a=audio.createAnalyser();a.fftSize=2048;audio.createMediaStreamSource(other).connect(a);a.connect(master);meters.push([a,new Float32Array(a.fftSize)])}
+$('status').textContent='Reconnected for preview. End and restart preview for a new take.'
+}catch{closeAll('Device reconnect failed. Check your hardware.')}
+};
+out.width=Number($('res').value);out.height=out.width*9/16;
+const mix=out.captureStream(30);streams.push(mix);
+await setupAudio(display,webcam,mix);displayTrack=display.getVideoTracks()[0];syncFeed();hotkeys();
+updateCapture();late=0;lastFrame=0;frame();timer=setInterval(()=>{try{frame()}catch(e){noteFailure('preview');closeAll('Preview stopped • '+e.message)}},33);$('hint').style.display='none';
+const tracks=[];
+if($('combined').checked)tracks.push(['Combined',mix,out.width===1280?3800000:6500000]);
+if($('clean').checked)tracks.push(['Screen',display,5500000]);
+if(useCam&&$('camFile').checked){
+const cartoon=tile.captureStream(30);streams.push(cartoon);
+for(const t of webcam.getAudioTracks())cartoon.addTrack(t);
+tracks.push(['Camera',cartoon,1500000])}
+if(voice&&$('voiceFile').checked)tracks.push(['Voice',new MediaStream(webcam.getAudioTracks()),0]);
+if(useCam&&$('raw').checked)tracks.push(['Raw',webcam,1800000]);
+if($('stems').checked)tracks.push(['Music',musicStem.stream,0],['Clicks',clickStem.stream,0]);
+makeRecorders=()=>{const id=session;
+for(const [label,source,rate] of tracks){
+const recorder=new MediaRecorder(source,rate?{mimeType:'video/webm',videoBitsPerSecond:rate}:{mimeType:'audio/webm',audioBitsPerSecond:128000});
+recorders.push(recorder);
+sink(recorder,label,id)
+}
+};$('rec').disabled=!tracks.length;$('end').disabled=false;$('clock').textContent='00:00';
+$('status').textContent='Preview ready • '+(tracks.map(t=>t[0]).join(' + ')||'Live only')+' • Mic '+($('mic').checked?'on':'off')+' • Shared audio '+(display.getAudioTracks().length?'on':'off')
+}catch(e){noteFailure('capture');closeAll(e.message+' — Check permissions or untick Microphone and retry.')}
+};
+$('end').onclick=()=>closeAll('Preview closed.');
+$('rec').onclick=record;
+window.onpagehide=()=>{if(feed)feed.close()};window.onbeforeunload=e=>{if(active||popup||finishing||air){e.preventDefault();e.returnValue=true}}
+const choices=['capture','raw','stems','notes','reduce','retry','system','combined','clean','voiceFile','camFile','recommended','tutorial','quiet','vlog'];
+function lock(yes){
+$('disk').disabled=yes||!local;for(const id of choices)$(id).disabled=yes;
+if(!yes){
+for(const k of ['clean','system']){$(k).disabled=!$('capture').checked;if($(k).disabled)$(k).checked=false}
+$('raw').disabled=!$('camera').checked;if($('raw').disabled)$('raw').checked=false;
+$('voiceFile').disabled=!$('mic').checked;
+$('camFile').disabled=!$('camera').checked;
+for(const id of ['voiceFile','camFile'])if($(id).disabled)$(id).checked=false
+}}
+$('capture').onchange=$('mic').onchange=()=>lock(false);
+$('camera').onchange=()=>{cameraUI();lock(false)};
+$('music').onchange=()=>{
+$('musicPanel').hidden=!$('music').checked;
+if(!$('music').checked){stopListen();managed=resumeMusic=false;player?.pause();$('play').textContent='Play music'}syncMusicUI()
+};
+function preset(kind){stopListen();$('iconOn').checked=false;$('loopOnce').checked=false;$('withRec').checked=true;$('capture').checked=true;
+for(const k of ['reduce','stems','notes','raw','count','hot','hints','follow','smooth','autoMark','retry'])$(k).checked=false;
+for(const k of ['shape','scene','brush','ai','backdrop','engine'])$(k).selectedIndex=0;
+$('engine').onchange();
+$('lower').value='';
+$('disk').checked=local;
+$('camera').checked=kind==='vlog';$('mic').checked=kind!=='quiet';
+for(const id of ['clean','voiceFile','camFile','music'])$(id).checked=false;
+$('system').checked=kind==='recommended'||kind==='tutorial';
+$('combined').checked=true;$('auto').checked=true;
+$('track').checked=(kind==='recommended'||kind==='tutorial')&&!!displays.length;
+for(const [id,value] of Object.entries({res:1280,size:'.25',volume:25,hi:45,lo:10,gate:-38,power:100}))$(id).value=value;
+for(const id of ['sound','pointer','pulse'])$(id).selectedIndex=0;
+if(!$('track').checked){$('pulse').selectedIndex=2;$('pointer').selectedIndex=3}
+$('styleChoice').selectedIndex=3;
+$('music').onchange();$('volume').oninput();updateRanges();cameraUI();lock(false);syncFeed();demo();
+$('status').textContent=kind==='tutorial'&&!displays.length?'For desktop clicks, start the Windows helper.':'Preset applied • Adjust options before setting up preview.'
+}
+for(const id of ['recommended','tutorial','vlog','quiet'])$(id).onclick=()=>preset(id);
+preset('recommended');
+</script></html>

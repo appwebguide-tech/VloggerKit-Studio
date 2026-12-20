@@ -1,0 +1,89 @@
+4.3.3   |   Recording checks
+Node tests/controls.js passed with simulated devices and mouse events.
+Python tests passed for portrait masks, dependency checks, setup queue,
+dispatch, offline FFmpeg exports, branding and WAV processing.
+tests/recording_smoke.py is an optional Chromium integration test. It passed using synthetic audio and mouse events in Chromium. Windows desktop
+audio, real mouse capture and webcam inference need a Windows hardware test.
+
+4.3.2   |   Recording review
+Node tests simulate stop, multiple tracks, playback, folder, editor dispatch
+and Save & edit. tests/offline.py checks real HTTP WebM data, partial requests,
+rejection of unfinished recordings, WAV trim and video exports with FFmpeg.
+tests/dispatch.py checks local editor arguments and take filtering. Windows
+GUI launch, webcam hardware and browser decoding require a Windows test.
+
+4.3.1   |   Regression coverage
+The Restroom test uses known input colors and a synthetic foreground mask.
+It checks the actual PNG pixels after localhost transfer and compositing,
+rejection of empty or full masks, and recovery. Node simulates camera devices,
+start gating, removal controls, BGM playback and preset switching. Real device
+and model inference remain to be checked on Windows. See START_HERE.txt.
+
+4.3.0   |   WEBCAM BACKGROUNDS
+Linux test environment with simulated devices. Test from the extracted folder.
+- python tests/portrait_test.py uses the real loopback server, the bundled
+  scene image and a synthetic mask. Checks model cache reuse with a mock
+  download, fallback selection, warm-up, PNG alpha, soft edges, combined
+  AnimeGAN routing with a stub and rejection of invalid images. Needs Pillow.
+- python tests/wav.py includes the Node controls suite. tests/backgrounds.js
+  exercises all nine crops, the original feed, background-only output on
+  model error, custom image selection, blur, color, preset reset, one request
+  at a time, stale result rejection, model check and retry.
+- tests/branding.py, tests/dependency_checks.py and tests/offline.py cover
+  saved icon, dependency cache, support report, file writes and FFmpeg tasks.
+- No physical webcam, Studio Effects device, Windows installer, remote model
+  download, real segmentation inference or YouTube broadcast tested here.
+  Use Check model and a private test take before a live session. Inspect head,
+  hands and hair in both the Combined and Camera files after playback.
+
+4.2.1 mixer verification
+python tests/wav.py runs the simulated control tests and compares WAV output
+with FFmpeg reference samples. Stereo 48 kHz, 16/24/32-bit PCM and 32-bit float
+files passed. Tested direct selection, drop, preset switch and return, Music Desk
+handoff, pause, stop, auto/manual start, invalid WAV, meter and preview restart.
+Browser devices were simulated. End-to-end Windows playback and the original
+user-supplied recording were unavailable. No customer audio was processed.
+
+VloggerKit Studio 4.2.1 additions
+- node tests/controls.js covers icon placement and cropping, disabled output,
+  provider filtering, prompt building, WAV synthesis in all six styles,
+  staging an imported file and play-once controls using mock browser devices.
+- python tests/branding.py checks saving, invalid input and deletion in a
+  temporary profile. It does not access any personal images.
+- Generated WAV sample data was checked at 24 kHz for duration and peak levels.
+- Third-party pages and terms were reviewed. No account login, website generation
+  or file download from a provider was tested. Licences and quotas can change.
+
+VloggerKit Studio 4.2.1 build checks
+- python tests/dependency_checks.py verified discovery of a portable FFmpeg
+  outside PATH, independent FFprobe status, use of persisted paths, a moved
+  binary, damaged inventory repair, wrong executable rejection, setup skip,
+  Python preference and the redacted email draft in a temporary profile.
+- The controls and offline export suites below were rerun for this release.
+- Windows registry discovery, WinGet, native dialogs, actual Windows devices
+  and opening an email client require verification on Windows. No email was sent.
+
+ToonDesk 4 verification   |   20 December 2026
+
+Passed on Linux with Node, Python and FFmpeg using synthetic inputs
+- Node mock control tests for four presets, live-only, camera-only, voice-only,
+  auto volume, pause/resume, pointer coordinates, three generated music loops,
+  seven simultaneous recorder queues plus notes, and completion ordering.
+- Real local HTTP service. Ordered chunk files matched test bytes, out-of-order
+  posts were rejected and finalized files had the expected names.
+- A 4.008s generated WebM truncated to 70% of bytes recovered 2.848s in a
+  playable MKV in this run. This is a test case, not a recovery guarantee.
+- FFmpeg remux, multiple audio streams, replacement audio, denoise, silence
+  analysis, 16:9 and 9:16 MP4, Auto Short, JPEG covers and publishing draft.
+- Direct YouTube encoder removed in external-tools revision.
+
+To repeat locally from this folder
+  node tests/controls.js     (recent Node, simulated browser)
+  python tests/offline.py    (FFmpeg + ffprobe, temporary test directory)
+The second test uses local temporary media and does not contact YouTube.
+
+Not verified in this environment
+Physical Windows camera, microphone, screen or pointer, global shortcuts, actual
+Windows browser permissions, native Tk interface, GPU encoders, dependency
+installers, optional OCR/AI/Whisper models, OAuth, YouTube network transport,
+OBS audio routing and long-duration use. No claim of glitch-free performance.

@@ -1,0 +1,345 @@
+VLOGGERKIT STUDIO 4.3.3   |   WINDOWS   |   PREVIEW BUILD
+
+Record. Edit. Go live.
+
+4.3.3   |   TEST SOUND, CLICKS AND BACKGROUNDS
+1. Close the old helper and tab. Extract everything and open Start_VloggerKit.cmd.
+2. Pick Tutorial + clicks, check Request computer audio and Combined video.
+   For a webcam, enable Camera, choose a background and click Check model.
+3. Set up preview. Share Entire Screen with system audio enabled. Choose
+   the matching display under Pointer. System audio may include other apps.
+4. Play a sound and check Computer audio for a moving level. Click on the
+   shared display. Confirm the counter increases and the animation appears.
+   End preview and share again if the browser supplied no audio track.
+5. Wait for the person to appear. Record 10 seconds, stop and play Combined.
+   Clean screen deliberately omits the overlays. Tab sharing can capture
+   tab sound but cannot map desktop clicks in this version.
+6. A missing foreground leaves the selected scene or a neutral card visible
+   while detection retries. Preview and Combined use the same image. Changing
+   background settings during a take changes the recording immediately.
+   Raw camera always records the actual room if separately enabled.
+   Presets except Silent screen retain the computer audio checkbox.
+
+4.3.2   |   WATCH AND EDIT AFTER STOP
+1. Start with Start_VloggerKit.cmd. Press Stop when you finish a recording.
+   Wait for saves to finish. Recordings appears below Record.
+2. Choose a take and track. Combined is the complete mix. Clean screen,
+   Camera and audio tracks appear only if enabled when the take was made.
+   Raw may show the original room. Press Play. Playback never starts by itself.
+   Stop any live output first to avoid recording the sound of playback.
+3. Edit recording opens Cut room with that file selected. In Trim & export,
+   enter the start and end in seconds (end 0 keeps the rest). Export to MP4
+   for video, or use Export trimmed audio as WAV for sound. FFmpeg is needed
+   for exports. The source stays intact. Open folder shows the exported copy.
+4. For older recordings click Recordings near Editor & recovery. Refresh
+   lists up to 40 recent saved takes in the configured recordings folder.
+   Open takes folder shows all sessions. Edited files stay beside the source.
+5. Memory mode supports playback. Save & edit writes the selected track to
+   disk using the local helper. Download any other tracks before closing.
+   If you opened the HTML directly, download the file and open it in Editor.cmd.
+   For a damaged or incomplete take use Editor & recovery.
+
+
+4.3.1   |   QUICK CHECK
+Close the old helper and use Start_VloggerKit.cmd from this extracted folder.
+Select Camera vlog and turn Screen off to test the webcam at full size.
+Select Restroom and click Check model. This tests model loading only.
+Click Set up preview. Look for your face and move a hand to check the outline.
+If detection fails, the camera tile goes dark and reports the problem. Try the
+other installed engine under Person detection. The original room is never
+automatically substituted. Combined and Camera recording and live output wait
+for a usable foreground before starting. Press Record again when ready.
+Use Channel logo for the single configurable image watermark. Remove logo
+also clears its saved copy. In Music Mixer, Remove BGM stops playback and
+clears this session's track, including the previous custom track and notes.
+Neither button deletes the original file.
+
+4.3.0   |   WEBCAM BACKGROUNDS
+1. Close the previous app and its helper. Extract the complete ZIP into a fresh
+   folder. Keep backdrops.png next to VloggerKit.html. Run Start_VloggerKit.cmd.
+   Pick a recording preset first. Presets reset background replacement to Off.
+2. Enable Camera, then use Camera background or click a scene under the preview.
+   The nine included images are local. You can also pick a solid color, portrait
+   blur or My picture. Use JPG, PNG or WebP up to 12 MB. The app fills the frame
+   with a centered crop. Your own photo stays in the current page session.
+3. Leave Person detection on Auto. Click Check model before opening preview.
+   It uses a blank image. The engine name and test time appear when ready.
+   First use needs internet to download missing model weights. The background
+   processor works locally. It sends frames to the Python helper on this PC.
+   The check does not measure video frame rate or the accuracy of your outline.
+4. Already using rembg? Try it first. Otherwise, if setup is needed, close the
+   studio and run Setup_Optional.cmd, choose 8 for MediaPipe portrait detection,
+   accept the package setup and restart. Installation skips detected packages.
+   The MediaPipe landscape model is cached in %LOCALAPPDATA%\ToonDesk\models.
+   Auto tries MediaPipe first, then rembg if the first engine cannot initialize.
+   You can choose either engine manually. Option 4 installs the rembg tools.
+   FFmpeg is unnecessary for background replacement.
+5. For Windows Studio Effects alone, leave Camera background Off and Live effect
+   Original. Set portrait blur in Windows Quick Settings under Studio Effects
+   if available. For a VloggerKit scene, turn Windows background blur off first.
+   VloggerKit receives camera video and does not control your Windows effects.
+6. Click Set up preview. Check the full image with Inspect camera effect. Try
+   moving your head and hands under even lighting. Wait until the person appears
+   before recording or streaming. A busy room, backlight, loose hair, fast
+   motion, or a slow CPU may affect the outline or cause visible lag. A model
+   error hides the foreground. Click Retry camera AI after fixing the issue.
+7. Background changes apply immediately to Combined, Camera + available mic,
+   and Live. Turning the effect off shows the incoming camera image. The
+   optional Raw camera file always keeps that original input. Leave Raw off
+   if your room should stay private. Segmentation can make mistakes. Keep
+   private items out of view. Clean screen captures whatever you share.
+   To record a separate screen and a processed webcam, select Clean screen
+   and Camera + available mic before preview. For a camera-only vlog, untick
+   Screen. To use just screen and voice, leave Camera unchecked.
+
+4.2.1   |   ADD YOUR OWN WAV DIRECTLY
+1. Choose the recording preset first. Click Open Music Mixer in Quick Setup.
+2. Under My audio file, choose or drop a WAV. Its name appears in the mixer
+   and below the main preview. No need to select a built-in instrumental.
+3. Click Listen to check it locally. Set up preview and leave Combined enabled.
+4. Leave Start music with Record on. Press Record. Watch the Music signal
+   meter. The recorded mix is normally silent on your own speakers to avoid
+   echo. Play back Combined.webm to hear it. Screen.webm is the clean track.
+5. To play music without recording, including for live-only output, use
+   Play music after setup. A manually started track keeps playing until
+   paused or the preview ends. Auto-started music follows local pause and
+   stop unless live output is open. Play once disables looping.
+6. To switch back after trying a preset, click Use followed by your filename.
+   All imports and generated loops go straight to the same mixer.
+Standard mono/stereo PCM WAV is recommended. The mixer prepares common 24-
+and 32-bit integer and 32-bit float PCM WAV files as 16-bit audio in memory.
+It never changes the original file. With unusual encodings, very large files
+or long metadata headers try a 16-bit PCM WAV at 44100 or 48000 Hz.
+
+NEW IN 4.2   |   CHANNEL LOGO
+Select a preset first, then Channel logo. Pick a transparent PNG, JPEG or WebP.
+The icon immediately appears at the lower right of Combined and Live. Use
+Original proportions to preserve the full image or crop centrally to a circle
+or rounded square. Default size is 10% of picture height, opacity 95% and
+margin 3% of picture height.
+The launcher can save the resized icon and appearance on this PC. Enable Show
+channel logo each session or after changing presets. Remove logo deletes
+the saved copy. The original file is unchanged. No logo is added to the clean
+screen or independent camera outputs.
+
+NEW IN 4.2   |   MUSIC DESK
+1. Choose a source. The default list offers local generation and CC0 sources.
+   VloggerKit makes 8-bar WAV loops locally from a style and editable prompt.
+   BPM, mood keywords and text seed affect the result. This is synthesis, not
+   semantic AI. Click Generate local loop, then Listen or Download WAV.
+   You can use, edit, publish or share locally synthesized VloggerKit music
+   without paying us or giving credit. It is not exclusive.
+2. CrunchyBGM and EvonX are free web generators with CC0 exports. WSOS and
+   SFXMint have CC0 music libraries. Sonvela links to source recordings. Check
+   the individual recording and terms before relying on any licence.
+3. Optional online text-to-music. Clear Show only local and CC0 options to see
+   Soundza and TinyMusic. Their free video-use terms have restrictions. Do not
+   assume standalone release, resale or distribution is included. Copy the
+   prompt, visit the selected site, paste it there, generate and download.
+   Verify current limits and credit requirements. No login details, prompts,
+   screen recordings or channel images are sent automatically to a provider.
+4. Choose from Downloads or drop a downloaded audio file into Music Mixer.
+   Choose the matching provider before import for the source note. For a file
+   from elsewhere, leave the local source selected. Use Listen before recording.
+   Save track note if desired. Add the artist, actual URL, terms and any credits.
+   This note is your own record. Keep the provider's original proof separately.
+5. Set up preview and press Record.
+   A new choice replaces the previous
+   mixer track. Music loops unless Play once is checked. Adjust the volume
+   limits and threshold to taste. For clean starts begin playback near Record.
+   Audio from the mix is muted on your PC by design except when using the OBS
+   output. Use a short test take to confirm levels and microphone ducking.
+
+UPGRADE NOTES
+Keep your previous configuration, runtime and recording folders in place.
+If you use OBS, select the renamed VloggerKit Studio Live window in Window Capture.
+For an existing desktop shortcut run Desktop_Shortcut.cmd from this new folder.
+
+UPGRADING FROM TOONDESK V4
+Keep the old folder until you have tested your setup. Close the previous
+ToonDesk window and console. Extract VloggerKit Studio to a new writable folder. Run
+Start_VloggerKit.cmd from that new folder. Recreate your shortcut if needed.
+Do not reinstall FFmpeg just because an older version displayed "missing".
+
+DEPENDENCIES
+• The launcher checks FFmpeg, FFprobe and Tesseract separately. Basic recording
+  works without these tools. "Preview idle" means no capture session is open.
+  0 fps during active preview is a separate issue. Check screen permission and
+  verify that the recorder window is not minimized.
+• Verified executable paths, versions, Python details, package versions and
+  locations are saved per Windows user under %LOCALAPPDATA%\ToonDesk.
+  See dependencies.json and python.json. No system PATH changes are made.
+  Tools are validated with a version command, not a cryptographic trust check.
+  Use only trusted installations. Installed package metadata alone does not
+  guarantee that every optional component, DLL or model can load.
+• Expand Dependencies in the app. Scan again detects changes while VloggerKit Studio runs.
+  Automatic checks include saved locations, the application folder, process and
+  registry paths, common FFmpeg environment variables, WinGet, Chocolatey,
+  Scoop, Program Files, selected tool folders on fixed drives and the active
+  imageio-ffmpeg installation. A separate FFprobe copy may still be needed.
+• If a portable tool is elsewhere, run Dependencies.cmd or choose Locate tools
+  or Python. Search folder or drive searches the folder you select, excluding
+  some system folders and links. Select and verify a trusted file once.
+  You can browse directly to ffmpeg.exe, ffprobe.exe or tesseract.exe.
+  The editor, recorder and live encoder use the same validated paths.
+• To reuse a previous v4 environment when folders differ, choose Use another
+  Python and select the old ToonDesk folder's .venv\Scripts\python.exe.
+  Restart VloggerKit Studio. Keep the old environment in place. Base Python installations
+  work too. Do not mix packages between unrelated Python environments.
+• The launcher tries the saved interpreter, then the app's .venv, a shared
+  ToonDesk runtime and finally a working Python on PATH. Default Python in the
+  manager selects the base interpreter. If you have a portable base Python
+  outside PATH and no Windows Python launcher, start with its full path, e.g.
+  "C:\Program Files\Python312\python.exe" launcher.py studio
+• Setup_Optional.cmd scans before offering installation. Pick a feature to
+  install only if needed. New optional packages go to the shared runtime or
+  an existing ToonDesk .venv. The shared runtime can see base Python packages.
+  Reopen the launcher after changing packages. WinGet can still install a
+  complete package if one of FFmpeg and FFprobe is missing. Use Locate first.
+
+REPORT A PROBLEM
+Use Report a problem in Studio or the editor, or run Report_A_Problem.cmd.
+Review the editable text. Diagnostics contain the application version, time,
+random report ID, OS and Python versions, detected dependency versions, recent
+failure categories and app code locations. Raw exception messages, capture
+paths, stream keys and recordings are excluded from automatic diagnostics.
+Remove private details from your own notes and any optional screenshot.
+Save draft keeps a local .eml in %LOCALAPPDATA%\ToonDesk\Reports.
+Open email draft addresses appwebguide@gmail.com. Send manually from your
+mail client. Some clients open .eml files read-only. In that case attach the
+saved .eml to a new message. No email is sent automatically.
+
+FIRST TAKE
+1. Extract the entire folder to E:\VloggerKit\Studio or another writable folder.
+   Use 64-bit Python 3.12 with Tcl/Tk, plus a recent Chrome or Edge.
+2. Double-click Start_VloggerKit.cmd. Keep that console open until you finish.
+   If the wrong browser opens, copy the printed localhost URL into Chrome or Edge.
+   Desktop_Shortcut.cmd optionally creates a desktop shortcut. Rerun it after moving the folder.
+3. Recommended uses the screen, microphone and one 720p combined file at a target
+   of 30 fps. Camera, computer sound, music, tracking and streaming start off.
+   Disk saving defaults on through the Windows launcher. Presets reset options.
+4. Press Set up preview. Choose your target and allow the requested devices.
+   For system audio also enable audio in the browser sharing picker. Check status.
+   Keep the recorder outside the captured area. A separate tab works well for narration.
+5. Press Record. Speak for 20 seconds, then Stop. Wait for Saved before leaving.
+   Press Play to review Combined.webm. Check voice level, picture, sync and any effects.
+   End preview releases devices. Stop any external broadcast separately in OBS and YouTube Studio.
+6. By default takes go under E:\ToonDesk\Recordings when E: exists. Otherwise
+   look under %USERPROFILE%\Videos\ToonDesk. Each take has its own time + ID folder.
+   To override, set TOONDESK_FOLDER in your Windows environment before launch.
+   Keep the app in a writable folder. No administrator permissions are needed.
+
+If you open VloggerKit.html by itself, recordings accumulate in memory. In this
+mode download every clip before leaving. Local Windows features are disabled.
+Use the launcher for normal work. Avoid minimizing or sleeping the PC. Background
+browser throttling can reduce frame rate. Use 720p and fewer tracks on slower PCs.
+
+RECORDING RECIPES
+• Voice only. Turn Screen and Combined off. Select Microphone and Voice only.
+• Camera only. Turn Screen off, turn Camera on, and leave Combined selected.
+• Tutorial. Select Tutorial + clicks, then Entire Screen. Match your monitor in
+  Pointer Studio and check alignment. With multiple displays the primary comes first.
+  Choose Clean screen and Chapter and click notes for later edits. Enable click
+  zoom and smoothing if desired. The native cursor can remain visible underneath.
+• Camera vlog. Select the vlog preset, choose a frame and effect, then optionally
+  select independent camera, mic, clean screen and raw files. Drag on the main
+  preview to annotate after selecting a tool. Undo and Clear marks remove strokes.
+• Live only. Deselect file outputs or simply leave Record off. Preview is required.
+
+AUDIO
+Enable Background music. Pick a local track you can use or load one of three
+original synthesized instrumental loops. Start with Record or manually.
+Music loops. The default 45% quiet level falls to 10% on mic or shared audio over
+−38 dB. It rises after 850 ms without detected sound. Change either limit or the
+threshold. Turn Auto off to use the upper level manually. Local monitoring is
+muted except in the OBS output mode. Wear headphones. The click pad plays a test
+before a take. A device change or low level is a reason to play back a short test.
+The input meter shows the louder input's RMS, not the final mix or loudness target.
+
+TRACKS AND PRIVACY
+Combined contains the program picture and mix. Screen contains the original
+screen share and optional shared audio. Camera contains the filtered image plus
+available mic. Raw contains original camera and available mic. Voice contains just
+mic audio. Music and Clicks contain separate audio after their volume adjustments.
+Notes.json stores chapter titles, times and normalized click positions when enabled.
+The local helper samples pointer positions and two buttons across the desktop
+while monitor tracking is enabled. Only the selected monitor gets effects. Ctrl
+labels are limited to C/V/X/Z/Y/S. No typed-text recording. Disable these options
+during sensitive work. Global shortcuts are polled. Quick presses can be missed.
+Ctrl + Alt + R toggles Record, P pauses, M marks, B switches the Break scene.
+For chapters enable Notes first. Automatic marks require tracking and spaced clicks.
+Only the combined/live view gets drawings, scene cards and redactions. A blur can
+leak details. Prefer the opaque mask and check the picture before going live.
+Other tracks can reveal original content. Break does not mute the mic, and local
+pause does not pause streaming. Keep the presenter script outside the shared area.
+Closing a device stops the current take. Optional retry attempts one new device
+connection for preview. Reopen preview to resume recording in a new take.
+A lost screen always needs fresh permission. Old takes are never overwritten.
+
+RECOVERY AND EDITING
+Setup_Optional.cmd installs chosen extras only. Select FFmpeg for the editor,
+recovery. Restart the app after installation. Alternatively
+place trusted ffmpeg.exe and ffprobe.exe in this folder or on PATH.
+1. While recording, each track appends roughly one-second chunks to .webm.part
+   with ordered writes and disk flush. The helper renames the file after Stop.
+   Disk checks warn below 512 MiB and stop an active disk take. Writes can fail
+   near full disks. Leave ample extra room, especially for intermediate files.
+2. After an interruption close the helper. Run Editor.cmd > Recovery > Recover
+   partial takes. Play the resulting MKV copies. Damaged headers, unwritten frames
+   and incomplete trailing data can be lost. Recovery is manual and best effort.
+3. Use Editor.cmd or Editor & recovery. Pick a clip. If seeking or duration is
+   unreliable, remux to MKV first. Pack audio tracks uses Combined and available
+   companion tracks for a multitrack MKV. This does not align drift automatically.
+4. Trim in seconds. Export 1920x1080 or 1080x1920 MP4. Auto tries NVENC, QSV,
+   AMF and then CPU. GPU support depends on FFmpeg, drivers and hardware.
+   Capture uses browser MediaRecorder. GPU selection is for MP4 export only.
+   For replacement narration enter a file aligned to the original start.
+5. For editable zoom use Screen.webm + Notes.json. Back up the notes and edit
+   timestamps (ms), horizontal u and vertical v (0 to 1) in the click list. Set
+   zoom e.g. 1.6 and choose ring or off. Render click zoom is a separate pass.
+   Use the result as input for other edits. Replay and OCR use large temporary
+   MJPEG files. Their constant-rate processing can drift on variable-rate clips.
+6. Privacy scan is an optional offline OCR pass over about three frames per
+   second. It suggests masks for tokens with @ or at least six digits. It will miss
+   some private information, especially moving text, names and short passwords.
+   It is not a live privacy shield. Inspect every result. Use Tesseract with English
+   data and the OpenCV extra. Avoid recording secrets in the first place.
+7. Transcribe (optional faster-whisper) supports Auto, Hindi or English. Start
+   with tiny on a low-memory PC. The first run downloads the model. Review the
+   text and timing, then Save as SRT. Review possible filler words in the sidecar.
+   Recovery tab also scans for silences over 1.2 s and reports audio levels.
+8. Publishing uses the newest matching -captions*.srt and Notes.json in the
+   source folder. Title, description, intro and highlight suggestions are rules,
+   not audience predictions. Check chapter order, spacing and the last section.
+   Cover suggestions are frames at 12%, 48%, 82%. Auto Short uses click activity
+   or the opening 30 seconds. Preview the crop. No automatic upload.
+
+OPTIONAL LOCAL CAMERA AI
+Basic filters work without extra packages. The painted effect approximates a
+warm illustrated palette. See the webcam background instructions above. The
+rembg engine uses u2netp. For anime mode, set up option 4 and supply a trusted,
+licensed AnimeGAN-compatible
+RGB ONNX model named anime.onnx beside studio.py. Expected input and output are
+float32 RGB in [-1,1], NHWC or NCHW. Model weights are not included. Processing
+sends a frame locally to Python and reuses the last output until the next arrives.
+CPU inference may lag. Failed model loads hide the camera tile until corrected
+or disabled. Raw files and microphone remain independent.
+
+YOUTUBE / EXTERNAL TOOLS
+Use https://studio.youtube.com/ for scheduling, chat, subscriber counts and analytics.
+Run YouTube_Official.cmd to open official services or install OBS separately.
+Use the clean live output in VloggerKit with OBS Window Capture and headphones.
+No Google OAuth or direct YouTube streaming is included in this distribution.
+
+TROUBLESHOOTING
+• Check the console if the app does not open. Test 'python -V' and 'python -m tkinter'.
+• Use Chrome or Edge on the printed local URL. Keep the entire folder together.
+• Setup extras reuse the selected studio environment or shared runtime.
+  Package downloads require internet. Reopen the launcher after installation.
+• Before publishing, check A/V sync, all masks, captions, key privacy, audio rights,
+  scene text, private notifications and the actual YouTube preview.
+• See TESTS.txt for the checks run and their limits.
+
+Sequential dependency setup
+---------------------------
+Run Setup_Optional.cmd and select A for automatic installation or I for individual confirmation. Existing dependencies are skipped; failed installs do not stop the queue. V verifies only. Individual options 1–8 remain available. From CMD, Setup_Optional.cmd --auto or --ask starts the full queue directly. Automatic mode may still require Windows UAC approval. Optional model files are not installed by this queue.
